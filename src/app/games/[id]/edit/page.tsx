@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Loading } from "@/components/loading";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -22,7 +23,7 @@ export default function EditGamePage({ params }: { params: Params }) {
         <Link href="/games/manage">Back to the schedule</Link>
       </p>
       <h1>Edit game</h1>
-      <Suspense fallback={<p>Loading game…</p>}>
+      <Suspense fallback={<Loading label="Loading game…" />}>
         <EditGameContent params={params} />
       </Suspense>
     </>

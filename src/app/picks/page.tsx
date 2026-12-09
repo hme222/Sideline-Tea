@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Explain } from "@/components/explain";
+import { Loading } from "@/components/loading";
+import { ResultBadge } from "@/components/result-badge";
 import { SelectField } from "@/components/select-field";
 import { listWeeks, type PickResult } from "@/data/games";
 import {
@@ -23,7 +25,7 @@ export default function PicksPage({ searchParams }: { searchParams: SearchParams
   return (
     <>
       <h1>My picks</h1>
-      <Suspense fallback={<p>Loading your picks…</p>}>
+      <Suspense fallback={<Loading label="Loading your picks…" />}>
         <PicksContent searchParams={searchParams} />
       </Suspense>
     </>
@@ -93,7 +95,9 @@ async function PicksContent({ searchParams }: { searchParams: SearchParams }) {
               ]}
               defaultValue={result ?? ""}
             />
-            <button type="submit">Apply filters</button>
+            <button type="submit" className="btn secondary">
+              Apply filters
+            </button>
             {isFiltered && <Link href="/picks">Clear filters</Link>}
           </form>
         )}
@@ -122,9 +126,9 @@ async function PicksContent({ searchParams }: { searchParams: SearchParams }) {
                   </Link>
                 </h3>
                 <p>
-                  Week {pick.week} · You picked {pickedTeam(pick)} · {RESULT_LABELS[pick.result]}
+                  Week {pick.week} · You picked {pickedTeam(pick)} <ResultBadge result={pick.result} />
                 </p>
-                <p>{formatKickoff(pick.kickoff)}</p>
+                <p className="hint">{formatKickoff(pick.kickoff)}</p>
               </li>
             ))}
           </ul>

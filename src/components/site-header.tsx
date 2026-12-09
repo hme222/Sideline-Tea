@@ -3,6 +3,8 @@ import Link from "next/link";
 import { signOut } from "@/app/auth-actions";
 import { getOptionalUser } from "@/lib/auth";
 import { APP_NAME } from "@/lib/terms";
+import { NavLink } from "./nav-link";
+import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
   return (
@@ -14,6 +16,7 @@ export function SiteHeader() {
       <Suspense fallback={null}>
         <HeaderLinks />
       </Suspense>
+      <ThemeToggle />
     </header>
   );
 }
@@ -25,8 +28,8 @@ async function HeaderLinks() {
   if (!user) {
     return (
       <nav aria-label="Account" className="account">
-        <Link href="/sign-in">Sign in</Link>
-        <Link href="/sign-up">Create account</Link>
+        <NavLink href="/sign-in">Sign in</NavLink>
+        <NavLink href="/sign-up">Create account</NavLink>
       </nav>
     );
   }
@@ -34,9 +37,9 @@ async function HeaderLinks() {
   return (
     <>
       <nav aria-label="Main">
-        <Link href="/games">Games</Link>
-        <Link href="/picks">My picks</Link>
-        <Link href="/tea">Today&rsquo;s tea</Link>
+        <NavLink href="/games">Games</NavLink>
+        <NavLink href="/picks">My picks</NavLink>
+        <NavLink href="/tea">Today&rsquo;s tea</NavLink>
       </nav>
       <div className="account">
         <span>Hi, {user.displayName}</span>

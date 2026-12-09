@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Loading } from "@/components/loading";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
@@ -14,7 +15,7 @@ export default function NewGamePage({ searchParams }: { searchParams: SearchPara
         <Link href="/games/manage">Back to the schedule</Link>
       </p>
       <h1>Add a game</h1>
-      <Suspense fallback={<p>Loading…</p>}>
+      <Suspense fallback={<Loading label="Loading…" />}>
         <NewGameContent searchParams={searchParams} />
       </Suspense>
     </>

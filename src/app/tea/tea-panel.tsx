@@ -11,7 +11,7 @@ export function TeaPanel({ sourceName }: { sourceName: string }) {
   return (
     <>
       <form action={formAction}>
-        <button type="submit" disabled={pending}>
+        <button type="submit" className="btn primary" disabled={pending}>
           {pending ? "Brewing…" : state.items.length > 0 ? "Pour a fresh cup" : "Pour today's tea"}
         </button>
       </form>

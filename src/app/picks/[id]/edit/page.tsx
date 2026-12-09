@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Loading } from "@/components/loading";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -17,7 +18,7 @@ export default function EditPickPage({ params }: { params: Params }) {
   return (
     <>
       <h1>Change your pick</h1>
-      <Suspense fallback={<p>Loading pick…</p>}>
+      <Suspense fallback={<Loading label="Loading pick…" />}>
         <EditPickContent params={params} />
       </Suspense>
     </>

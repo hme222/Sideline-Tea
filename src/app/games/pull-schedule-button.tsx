@@ -10,7 +10,7 @@ export function PullScheduleButton() {
 
   return (
     <form action={formAction}>
-      <button type="submit" disabled={pending}>
+      <button type="submit" className="btn primary" disabled={pending}>
         {pending ? "Pulling the schedule…" : "Pull the schedule"}
       </button>
       <p role="status" aria-live="polite" className={state.ok ? "hint" : "field-error"}>

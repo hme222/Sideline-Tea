@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Explain } from "@/components/explain";
+import { Loading } from "@/components/loading";
+import { ResultBadge } from "@/components/result-badge";
 import { formatTeamRecord } from "@/components/team-record";
 import { WeekNav } from "@/components/week-nav";
 import {
@@ -16,7 +18,6 @@ import { countPicks, getPick, pickedTeam } from "@/data/picks";
 import { requireUser } from "@/lib/auth";
 import { first, isId, parseWeek, type SearchParams } from "@/lib/params";
 import { quickPick } from "../picks/actions";
-import { RESULT_LABELS } from "@/lib/terms";
 import { formatKickoff } from "@/lib/time";
 import { PullScheduleButton } from "./pull-schedule-button";
 
@@ -31,7 +32,7 @@ export default function GamesPage({ searchParams }: { searchParams: SearchParams
       <Explain term="homeAway" />
       <Explain term="teamRecord" />
 
-      <Suspense fallback={<p>Loading games…</p>}>
+      <Suspense fallback={<Loading label="Loading games…" />}>
         <GamesContent searchParams={searchParams} />
       </Suspense>
     </>
@@ -85,7 +86,7 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       {justPicked && (
-        <section aria-labelledby="just-heading" className="card" role="status">
+        <section aria-labelledby="just-heading" className="card notice" role="status">
           <h2 id="just-heading">You picked the {pickedTeam(justPicked)}.</h2>
           <p>
             {totalPicks === 1
@@ -103,11 +104,13 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
       )}
 
       {question && (
-        <section aria-labelledby="question-heading" className="question">
-          <p className="hint">
+        <section aria-labelledby="question-heading" className="question card">
+          <p className="eyebrow">
             Week {week} · {formatKickoff(question.kickoff)}
           </p>
-          <h2 id="question-heading">Who wins?</h2>
+          <h2 id="question-heading" className="q display">
+            Who <span className="mark">wins?</span>
+          </h2>
           {isNew && (
             <p>
               New here? Start with this one. These two have the most wins between them of any
@@ -117,14 +120,14 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
           <form action={quickPick} className="team-buttons">
             <input type="hidden" name="gameId" value={question.id} />
             <input type="hidden" name="week" value={question.week} />
-            <button type="submit" name="picked" value="away" className="team-button">
+            <button type="submit" name="picked" value="away" className="team">
               <strong>{question.awayTeam}</strong>
-              {teamLine("Away", records.get(question.awayAbbr))}
+              <span>{teamLine("Away", records.get(question.awayAbbr))}</span>
             </button>
             <p className="at">at</p>
-            <button type="submit" name="picked" value="home" className="team-button">
+            <button type="submit" name="picked" value="home" className="team">
               <strong>{question.homeTeam}</strong>
-              {teamLine("Home", records.get(question.homeAbbr))}
+              <span>{teamLine("Home", records.get(question.homeAbbr))}</span>
             </button>
           </form>
           <p className="hint">
@@ -224,12 +227,12 @@ function GameCard({ game, records }: { game: Game; records: Map<string, TeamReco
         {teamWithRecord(game.awayTeam, records.get(game.awayAbbr))} at{" "}
         {teamWithRecord(game.homeTeam, records.get(game.homeAbbr))}
       </h3>
-      <p>{status}</p>
+      <p className="hint">{status}</p>
       <p>
         {game.pick ? (
           <>
-            Your pick: <Link href={`/picks/${game.pick.id}`}>{pickedTeam}</Link> (
-            {RESULT_LABELS[game.pick.result]})
+            Your pick: <Link href={`/picks/${game.pick.id}`}>{pickedTeam}</Link>{" "}
+            <ResultBadge result={game.pick.result} />
           </>
         ) : game.isLocked ? (
           "Locked. You did not pick this one."

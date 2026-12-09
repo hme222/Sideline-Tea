@@ -41,18 +41,21 @@ These are the rules the app holds itself to. Use them to explain design choices 
 
 ## Design system
 
-`/design-system` shows the combined system and the three options it came from, side by side, in light and dark, with palette, contrast ratios, type scale, spacing, shape tokens and components in every state.
+The design system is called **Pixie Collage**. `/design-system` is its style guide: palette, contrast ratios, type scale, spacing, radius and shadow tokens, and every component in each state, in light and dark.
 
-- The combined system, Pixie Collage, is `tokens-pixie-collage.css`: Pixie Dust's colors, headlines and sky, Morning Brief's body font, and Collage Pop's photo cut-outs. The three it came from each keep their own file: `tokens-collage-pop.css`, `tokens-morning-brief.css` and `tokens-pixie-dust.css`. All are in `public/design-system/`. Fonts are declared in the same file and shipped in `public/design-system/fonts/`.
-- The components on that page are shared. Switching the tokens restyles everything with no component changes.
-- The app's own screens are still layout-only. Rebuilding them on the chosen tokens file is the next phase.
-- Photos by Dave Adamson and James Hoey on Unsplash, cropped and treated. Fonts are open-licensed (SIL Open Font License): Shantell Sans, Instrument Sans, Instrument Serif, Geist, Fraunces and Figtree.
+- **One tokens file:** `public/tokens.css` holds every color, font, size, space, radius and shadow, with a light and a dark value for every color.
+- **One shared stylesheet:** `public/ui.css` holds the components and page layout. It contains no raw colors; it only reads variables from `tokens.css`.
+- **Shared by both:** the app (`src/app/layout.tsx`) and the style guide load the same two files, so they cannot drift apart.
+- **Light and dark:** the "Light / dark" button in the header sets the mode and remembers it on that device. With no choice made, the device setting decides.
+- **Fonts:** two families, Fraunces for headlines and Geist for everything else, served from `public/fonts/`.
+- **States:** empty lists, loading and errors each have a designed state (`.empty-state`, the `Loading` component, `error.tsx` and `not-found.tsx`).
+- Photos by Dave Adamson and James Hoey on Unsplash, cropped and treated. Fonts are open-licensed (SIL Open Font License): Fraunces and Geist.
 
 ## Not built yet
 
 | Later | What |
 |---|---|
-| Next (v1) | Rebuild every app screen on the Pixie Collage tokens file. |
+| Next (v1) | Finish v1 checks on real data: every screen on a phone and a desktop, light and dark, with the keyboard only. |
 | v2 candidates | Playoff games through the Super Bowl (the one football event non-fans attend, so the best moment to win new users) |
 | v2 candidates | A share card for the group chat; asking "whose team is on at your place?" so the tea can lead with it |
 | v2 candidates | A dashboard of her own record (for example how often "certain" picks are right), CSV export, search, activity history |

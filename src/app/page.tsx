@@ -1,8 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { Collage } from "@/components/collage";
 import { getOptionalUser } from "@/lib/auth";
 import { PITCH, TAGLINE } from "@/lib/terms";
+
+// "Be in on it by" + "Sunday.": the last word carries the shimmer highlight.
+const HEADLINE_END = TAGLINE.split(" ").at(-1) ?? "";
+const HEADLINE_START = TAGLINE.slice(0, TAGLINE.length - HEADLINE_END.length).trim();
 
 // The front door, for someone who has not joined yet. Everything fits in about
 // one phone screen: the promise, the way in, how it works, and a taste of the tea.
@@ -14,13 +19,21 @@ export default function HomePage() {
         <SendSignedInUsersToGames />
       </Suspense>
 
-      <h1 className="hero">{TAGLINE}</h1>
-      <p className="lead">{PITCH}</p>
-      <p>
-        <Link href="/sign-up" className="button-link wide">
-          Create your account
-        </Link>
-      </p>
+      <div className="landing">
+        <div className="words">
+          <h1 className="hero display">
+            {HEADLINE_START} <span className="mark">{HEADLINE_END}</span>
+          </h1>
+          <p className="lead">{PITCH}</p>
+          <Link href="/sign-up" className="btn primary wide">
+            Create your account
+          </Link>
+          <p className="hint">
+            Already have one? <Link href="/sign-in">Sign in</Link>
+          </p>
+        </div>
+        <Collage />
+      </div>
 
       <ol className="tiles" aria-label="How it works">
         <li>
@@ -45,7 +58,9 @@ export default function HomePage() {
           What the tea sounds like
         </h2>
         <p>
-          <strong>The quarterback just lost his bodyguard</strong>
+          <strong>
+            The quarterback just lost his <span className="mark">bodyguard</span>
+          </strong>
         </p>
         <p>
           A team&rsquo;s left tackle is out for at least four games. He protects the

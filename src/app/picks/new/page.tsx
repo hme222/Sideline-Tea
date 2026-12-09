@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Loading } from "@/components/loading";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -19,7 +20,7 @@ export default function NewPickPage({ searchParams }: { searchParams: SearchPara
         <Link href="/games">Back to games</Link>
       </p>
       <h1>Make a pick</h1>
-      <Suspense fallback={<p>Loading game…</p>}>
+      <Suspense fallback={<Loading label="Loading game…" />}>
         <NewPickContent searchParams={searchParams} />
       </Suspense>
     </>

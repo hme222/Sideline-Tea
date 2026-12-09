@@ -17,7 +17,9 @@ export function ConfirmDelete({ label, warning, confirmLabel, action, id }: Conf
         <p>{warning}</p>
         <form action={action}>
           <input type="hidden" name="id" value={id} />
-          <button type="submit">{confirmLabel}</button>
+          <button type="submit" className="btn danger">
+            {confirmLabel}
+          </button>
         </form>
       </div>
     </details>

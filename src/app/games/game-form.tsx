@@ -78,7 +78,7 @@ export function GameForm({ initialValues }: GameFormProps) {
           error={state.errors.winner}
         />
       )}
-      <button type="submit" disabled={pending}>
+      <button type="submit" className="btn primary" disabled={pending}>
         {pending ? "Saving…" : isEdit ? "Save game" : "Add game"}
       </button>
     </form>

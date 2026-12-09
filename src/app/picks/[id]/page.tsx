@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { Explain } from "@/components/explain";
+import { Loading } from "@/components/loading";
+import { ResultBadge } from "@/components/result-badge";
 import { countPicks, getPick, pickedTeam } from "@/data/picks";
 import { requireUser } from "@/lib/auth";
 import { isId } from "@/lib/params";
-import { CONFIDENCE_LABELS, RESULT_LABELS } from "@/lib/terms";
+import { CONFIDENCE_LABELS } from "@/lib/terms";
 import { formatKickoff } from "@/lib/time";
 import { removePick } from "../actions";
 
@@ -21,7 +23,7 @@ export default function PickPage({ params }: { params: Params }) {
       <p>
         <Link href="/picks">Back to my picks</Link>
       </p>
-      <Suspense fallback={<p>Loading pick…</p>}>
+      <Suspense fallback={<Loading label="Loading pick…" />}>
         <PickContent params={params} />
       </Suspense>
     </>
@@ -64,7 +66,7 @@ async function PickContent({ params }: { params: Params }) {
           <dd>{pickedTeam(pick)}</dd>
           <dt>Result</dt>
           <dd>
-            {RESULT_LABELS[pick.result]}. {outcome}
+            <ResultBadge result={pick.result} /> {outcome}
           </dd>
           <dt>Confidence</dt>
           <dd>{CONFIDENCE_LABELS[pick.confidence]}</dd>
@@ -96,7 +98,9 @@ async function PickContent({ params }: { params: Params }) {
         ) : (
           <>
             <p>
-              <Link href={`/picks/${pick.id}/edit`}>Change this pick</Link>
+              <Link href={`/picks/${pick.id}/edit`} className="btn secondary">
+                Change this pick
+              </Link>
             </p>
             <ConfirmDelete
               label="Remove this pick"

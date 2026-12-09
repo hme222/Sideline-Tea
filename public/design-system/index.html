@@ -4,24 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sideline Tea design system</title>
-<link rel="stylesheet" href="/design-system/tokens-pixie-collage.css">
-<link rel="stylesheet" href="/design-system/tokens-collage-pop.css">
-<link rel="stylesheet" href="/design-system/tokens-morning-brief.css">
-<link rel="stylesheet" href="/design-system/tokens-pixie-dust.css">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/ui.css">
 <style>
-/* Every component below is styled only through the variables in the three tokens-*.css files,
-   so switching data-sys / data-mode restyles all of it with no component changes. */
-*,*::before,*::after{box-sizing:border-box}
-html,body{margin:0}
-body{background:#fff}
-#specimen{overflow-x:clip;min-height:100vh;background-color:var(--c-bg);background-image:var(--grain),var(--pattern);background-size:160px 160px,var(--pattern-size);background-repeat:repeat,var(--pattern-repeat,repeat);background-attachment:scroll,var(--pattern-attachment,scroll);color:var(--c-text);font:var(--t-body);font-weight:var(--w-body);font-variation-settings:var(--variation,normal)}
+/* Every component below is styled only through the variables in tokens.css,
+   so switching data-mode restyles all of it with no component changes. */
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px 80px}
-h1,h2,h3,p{margin:0;text-wrap:balance}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="specimen" data-sys="blend" data-mode="light">
 
 <style>
 .bar{position:sticky;top:0;z-index:5;background:var(--c-surface);border-bottom:var(--bw) solid var(--c-borderStrong)}
@@ -31,86 +22,19 @@ h1,h2,h3,p{margin:0;text-wrap:balance}
 .seg div{display:flex;flex-wrap:wrap;border:var(--bw) solid var(--c-borderStrong);border-radius:var(--btn-radius);overflow:hidden}
 .seg button{font:inherit;font-weight:700;min-height:40px;padding:6px 12px;flex:1 0 auto;border:0;background:var(--c-surface);color:var(--c-text);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--c-text);color:var(--c-bg)}
-.seg button:focus-visible{outline:3px solid var(--c-focus);outline-offset:-3px}
+.seg button:focus-visible{outline:var(--focus-ring);outline-offset:-3px}
 section{padding-top:var(--s-7)}
-.eyebrow{font:var(--t-caption);font-weight:var(--w-caption);letter-spacing:var(--caption-track);text-transform:var(--caption-case);color:var(--c-muted)}
 .sec-title{font:var(--t-h2);font-weight:var(--w-h2);margin:4px 0 10px;padding-bottom:8px;border-bottom:var(--title-rule)}
 .sec-note{color:var(--c-muted);max-width:65ch;margin-bottom:var(--s-5)}
-.mark{display:inline-block;clip-path:var(--mark-clip,none);background:var(--mark-bg);background-size:var(--mark-size,auto);animation:var(--mark-anim,none);padding:var(--mark-pad);color:var(--mark-ink);transform:rotate(var(--mark-tilt));font-style:var(--mark-style)}
-.display{text-transform:var(--display-case);letter-spacing:var(--display-track);text-shadow:var(--display-shadow)}
-.display .mark{text-shadow:none}
-.display::after{content:var(--flourish,"");margin-left:.18em;font-size:.5em;vertical-align:.7em;color:var(--c-warning)}
-@keyframes shimmer{from{background-position:0% 50%}to{background-position:100% 50%}}
-.stamp{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:6px 12px;background:var(--stamp-bg);color:var(--stamp-ink);border:var(--stamp-border);border-radius:var(--stamp-radius);transform:rotate(var(--stamp-rotate));box-shadow:var(--stamp-shadow);font:700 .75rem/1.1 var(--stamp-font);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 </style>
 <div class="bar"><div class="wrap">
   <strong><a href="/">Sideline Tea</a> design system</strong>
-  <div class="seg" role="group" aria-label="Design system shown in full below"><span>Details for</span><div>
-    <button type="button" id="sys-blend" data-sys="blend" aria-pressed="true">Pixie Collage</button>
-    <button type="button" id="sys-pop" data-sys="pop" aria-pressed="false">Collage Pop</button>
-    <button type="button" id="sys-brief" data-sys="brief" aria-pressed="false">Morning Brief</button>
-    <button type="button" id="sys-pixie" data-sys="pixie" aria-pressed="false">Pixie Dust</button>
-  </div></div>
   <div class="seg" role="group" aria-label="Color mode"><span>Mode</span><div>
     <button type="button" id="mode-light" data-mode="light" aria-pressed="true">Light</button>
     <button type="button" id="mode-dark" data-mode="dark" aria-pressed="false">Dark</button>
   </div></div>
 </div></div>
 
-<style>
-.compare{padding:28px 20px 8px;max-width:1900px;margin:0 auto}
-.compare>h2{font:var(--t-h2);font-weight:var(--w-h2)}
-.compare>p{color:var(--c-muted);max-width:70ch;margin:6px 0 20px}
-.cmp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px;align-items:stretch}
-.cmp{font-variation-settings:var(--variation,normal);min-width:0;display:flex;flex-direction:column;gap:var(--s-3);padding:20px 16px;border:var(--bw) solid var(--c-borderStrong);border-radius:var(--r-lg);background-color:var(--c-bg);background-image:var(--pattern);background-size:var(--pattern-size);color:var(--c-text);font:var(--t-body);font-weight:var(--w-body)}
-.cmp{background-image:var(--grain),var(--pattern);background-size:160px 160px,var(--pattern-size);background-repeat:repeat,var(--pattern-repeat,repeat);background-attachment:scroll,var(--pattern-attachment,scroll)}
-.cmp[data-current="true"]{outline:4px solid var(--c-focus);outline-offset:2px}
-.cmp-name{font:var(--t-h2);font-weight:var(--w-h2);padding-bottom:8px;border-bottom:var(--title-rule)}
-.cmp-head{font:var(--t-h1);font-weight:var(--w-h1)}
-.dots{display:flex;gap:6px}
-.dots i{flex:1;height:28px;border-radius:var(--r-sm);border:1px solid var(--c-border)}
-.cmp .card{padding:16px;gap:10px}
-.cmp .team{min-height:64px}
-.cmp .btn{width:100%}
-.cmp .grow{flex:1}
-</style>
-<div class="compare" id="compare">
-  <p class="eyebrow">The app screens are not restyled yet.</p>
-  <h2>Your combined system, and the three it came from</h2>
-  <p>The same five pieces in each: a headline, a card, team buttons, badges and a button. Only the tokens differ, including how each one treats a photo. Photos by Dave Adamson and James Hoey on Unsplash. Use "Details" to see the full palette, contrast table and type scale for one.</p>
-  <div class="cmp-grid" id="cmp-grid"></div>
-</div>
-<template id="cmp-template">
-  <article class="cmp">
-    <p class="eyebrow cmp-trend"></p>
-    <h3 class="cmp-name"></h3>
-    <p class="small cmp-blurb"></p>
-    <div class="stage" role="img" aria-label="Football photos in this system's style: players lined up before a play, seen from the stands">
-      <div class="extra scrap s-stripes"></div>
-      <div class="piece extra p-crowd"><div class="frame"><img src="/design-system/img/crowd.jpg" alt=""></div></div>
-      <div class="extra scrap s-news"></div>
-      <div class="piece main"><div class="frame"><img data-main src="/design-system/img/scrimmage.jpg" alt=""></div></div>
-      <div class="piece extra p-yard"><div class="frame"><img src="/design-system/img/yardlines.jpg" alt=""></div><span class="hand">sunday</span></div>
-      <div class="piece extra p-laces"><div class="frame"><img src="/design-system/img/laces.jpg" alt=""></div></div>
-      <img class="extra p-ball" src="/design-system/img/ball.webp" alt="">
-      <span class="extra tapebit t1"></span><span class="extra tapebit t2"></span>
-      <svg class="extra doodle d-star" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4c2 9 4 15 7 19 5 1 11 1 19 1-7 4-12 8-15 12 1 5 3 11 6 19-7-5-12-9-17-11-5 3-10 6-17 11 3-8 5-14 6-19-4-4-8-8-15-12 8 0 14 0 19-1 3-4 5-10 7-19z" fill="var(--c-accent2)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>
-      <span class="extra note">game day!</span>
-      <svg class="extra doodle d-arrow" viewBox="0 0 60 50" aria-hidden="true"><path d="M5 6c14-3 32 4 44 30M49 36c-4-3-9-4-14-4M49 36c1-5 1-10-1-15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
-    <div class="dots" role="img" aria-label="Page, card, main, highlight, second accent and text colors"><i style="background:var(--c-bg)"></i><i style="background:var(--c-surface)"></i><i style="background:var(--c-primary)"></i><i style="background:var(--c-accent)"></i><i style="background:var(--c-accent2)"></i><i style="background:var(--c-text)"></i></div>
-    <div class="head-row"><p class="cmp-head display">Who <span class="mark">wins?</span></p><span class="stamp" data-stamp></span></div>
-    <div class="card tape">
-      <p class="eyebrow">Week 15 · Sun 1:00 PM ET</p>
-      <button type="button" class="team" aria-pressed="true"><strong>Buffalo Bills</strong><span>Home · 10 wins, 3 losses</span></button>
-      <button type="button" class="team" aria-pressed="false"><strong>Kansas City Chiefs</strong><span>Away · 9 wins, 4 losses</span></button>
-      <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="badge ok">Right</span><span class="badge bad">Wrong</span><span class="badge wait">Still to play</span></div>
-    </div>
-    <p class="small"><strong>Between the lines:</strong> Expect more hits and faster throws. <a href="#compare">Read the tea</a></p>
-    <p class="small cmp-meta grow"></p>
-    <button type="button" class="btn primary cmp-pick">Details</button>
-  </article>
-</template>
 
 <div class="wrap">
 
@@ -119,63 +43,22 @@ section{padding-top:var(--s-7)}
 .intro h1{font:var(--t-display);font-weight:var(--w-display);max-width:16ch}
 .intro p{max-width:60ch;margin-top:var(--s-4)}
 .demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s-6);margin-top:var(--s-6);align-items:start}
-.card{position:relative;background:var(--corners),var(--card-bg);border:var(--bw) solid var(--card-border);border-radius:var(--r-md);box-shadow:var(--sh-2);padding:var(--s-5);display:flex;flex-direction:column;gap:var(--s-3)}
-.tilt{transform:rotate(var(--tilt))}
-.tilt.back{transform:rotate(calc(var(--tilt) * -1))}
-.tape::before{content:"";position:absolute;top:-12px;left:28px;width:84px;height:24px;background:var(--c-accent2);opacity:calc(var(--tape) * .9);transform:rotate(-5deg);border-radius:2px}
-.card::after{content:"";position:absolute;inset:5px;border:var(--stitch);border-radius:inherit;pointer-events:none}
-.card>*{position:relative;z-index:1}
-.card h3{font:var(--t-h3);font-weight:var(--w-h3)}
-.q{font:var(--t-h1);font-weight:var(--w-h1)}
-.stage{position:relative;aspect-ratio:var(--stage-aspect);width:100%;max-width:460px}
-.extra{display:var(--collage-display)}
-.piece img{display:block;width:100%;height:100%;object-fit:cover;filter:var(--photo-filter)}
-.frame{position:relative;width:100%;height:100%;overflow:hidden}
-.piece.main{position:var(--main-position);inset:var(--main-inset);width:var(--main-width);aspect-ratio:var(--main-aspect);margin-inline:auto;transform:rotate(var(--main-rotate));filter:var(--main-drop)}
-.piece.main .frame{clip-path:var(--main-clip);border-radius:var(--main-radius);border:var(--main-border);border-image:var(--main-border-image,none);box-shadow:var(--main-shadow)}
-.piece.main .frame::after{content:"";position:absolute;inset:0;background:var(--photo-tint);mix-blend-mode:var(--photo-blend);pointer-events:none}
-.piece.main .frame::before{content:"";position:absolute;inset:0;z-index:1;background-image:var(--photo-halftone);background-size:4px 4px;mix-blend-mode:multiply;pointer-events:none}
-.piece.extra{position:absolute;filter:var(--cut,none)}
-.p-crowd{right:0;top:0;width:58%;aspect-ratio:16/7;transform:rotate(5deg)}
-.p-crowd .frame{clip-path:polygon(0 8%,30% 0,64% 6%,100% 0,97% 92%,70% 100%,35% 93%,3% 100%)}
-.p-crowd img{filter:grayscale(1) contrast(1.35) brightness(1.1)}
-.piece.extra.p-yard{left:3%;bottom:3%;width:50%;transform:rotate(4deg);background:#FFFDF8;padding:3.2% 3.2% 0;filter:drop-shadow(2px 4px 5px rgba(30,20,15,.38))}
-.p-yard .frame{aspect-ratio:5/3}
-.p-yard .hand{display:block;padding:2% 0 4%;text-align:center;color:#2A1D17;font:700 clamp(.9rem,4.2cqw,1.3rem)/1 var(--font-display)}
-.stage{container-type:inline-size}
-.scrap{position:absolute}
-.s-stripes{left:8%;top:0;width:62%;height:44%;transform:rotate(3deg);background:repeating-linear-gradient(90deg,#9CC9EA 0 7px,#FFFDF8 7px 14px);clip-path:polygon(0 6%,24% 0,52% 5%,78% 1%,100% 7%,98% 96%,70% 100%,44% 94%,18% 100%,2% 93%)}
-.s-news{right:3%;top:30%;width:44%;height:30%;transform:rotate(-5deg);background:repeating-linear-gradient(0deg,rgba(42,29,23,.62) 0 1.5px,transparent 1.5px 6px) 6% 10%/88% 82% no-repeat,#EFE3CC;clip-path:polygon(3% 0,40% 6%,70% 1%,100% 8%,96% 60%,100% 100%,62% 94%,30% 100%,0 92%,4% 45%)}
-.doodle{position:absolute;color:var(--c-text);overflow:visible}
-.d-star{right:4%;top:20%;width:15%;transform:rotate(12deg)}
-.d-arrow{left:53%;bottom:27%;width:17%;transform:rotate(8deg)}
-.note{position:absolute;left:55%;bottom:40%;transform:rotate(-7deg);color:var(--c-text);font:700 clamp(1rem,5.4cqw,1.7rem)/1 var(--font-display);white-space:nowrap}
-.p-laces{right:1%;top:41%;width:42%;aspect-ratio:9/2;transform:rotate(-6deg)}
-.p-laces .frame{clip-path:polygon(0 10%,100% 0,98% 100%,2% 92%)}
-.p-ball{position:absolute;right:0;bottom:-3%;width:62%;height:auto;transform:rotate(-12deg);filter:drop-shadow(2px 5px 6px rgba(30,20,15,.4))}
-.tapebit{position:absolute;width:20%;height:6.5%;background:var(--c-accent2);opacity:.82}
-.tapebit.t1{left:22%;top:2%;transform:rotate(-9deg)}
-.tapebit.t2{left:-1%;bottom:30%;width:15%;background:var(--c-accent);transform:rotate(-38deg)}
-.credit{font:var(--t-small);color:var(--c-muted)}
-.head-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
-.cmp .head-row{margin-bottom:8px}
-.small{font:var(--t-small);font-weight:var(--w-small);color:var(--c-muted)}
 .sample-label{font:var(--t-small);color:var(--c-muted);margin-top:var(--s-3)}
 </style>
 <div class="intro">
-  <p class="eyebrow" id="detail">Full details for one system</p>
+  <p class="eyebrow" id="detail">The Sideline Tea design system</p>
   <div class="head-row"><h1 class="display">Be in on it by <span class="mark">Sunday.</span></h1><span class="stamp" data-stamp></span></div>
   <p><strong id="sys-name">Pixie Collage.</strong> <span id="sys-blurb"></span></p>
   <p class="small" id="sys-trend"></p>
   <div style="margin-top:var(--s-5)">
     <div class="stage" role="img" aria-label="Football photos in this system's style: players lined up before a play, seen from the stands">
       <div class="extra scrap s-stripes"></div>
-      <div class="piece extra p-crowd"><div class="frame"><img src="/design-system/img/crowd.jpg" alt=""></div></div>
+      <div class="piece extra p-crowd"><div class="frame"><img src="/img/crowd.jpg" alt=""></div></div>
       <div class="extra scrap s-news"></div>
-      <div class="piece main"><div class="frame"><img data-main src="/design-system/img/scrimmage.jpg" alt=""></div></div>
-      <div class="piece extra p-yard"><div class="frame"><img src="/design-system/img/yardlines.jpg" alt=""></div><span class="hand">sunday</span></div>
-      <div class="piece extra p-laces"><div class="frame"><img src="/design-system/img/laces.jpg" alt=""></div></div>
-      <img class="extra p-ball" src="/design-system/img/ball.webp" alt="">
+      <div class="piece main"><div class="frame"><img data-main src="/img/scrimmage.jpg" alt=""></div></div>
+      <div class="piece extra p-yard"><div class="frame"><img src="/img/yardlines.jpg" alt=""></div><span class="hand">sunday</span></div>
+      <div class="piece extra p-laces"><div class="frame"><img src="/img/laces.jpg" alt=""></div></div>
+      <img class="extra p-ball" src="/img/ball.webp" alt="">
       <span class="extra tapebit t1"></span><span class="extra tapebit t2"></span>
       <svg class="extra doodle d-star" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4c2 9 4 15 7 19 5 1 11 1 19 1-7 4-12 8-15 12 1 5 3 11 6 19-7-5-12-9-17-11-5 3-10 6-17 11 3-8 5-14 6-19-4-4-8-8-15-12 8 0 14 0 19-1 3-4 5-10 7-19z" fill="var(--c-accent2)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>
       <span class="extra note">game day!</span>
@@ -209,7 +92,7 @@ section{padding-top:var(--s-7)}
 .sw i{display:block;height:56px;border-bottom:var(--bw) solid var(--c-border)}
 .sw div{padding:8px 10px;display:flex;flex-direction:column;gap:2px;font:var(--t-small)}
 .sw b{font-weight:700}
-.sw code,.ramp code,table code{font:500 .8125rem/1.3 ui-monospace,SFMono-Regular,Menlo,monospace}
+.sw code,.ramp code,table code{font:500 .8125rem/1.3 var(--font-body)}
 .sw span{color:var(--c-muted)}
 .ramp{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));margin-top:var(--s-5);border:var(--bw) solid var(--c-borderStrong);border-radius:var(--r-sm);overflow:hidden}
 .ramp div{padding:28px 4px 6px;font:var(--t-caption);display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -304,40 +187,11 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
 .comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s-5);margin-bottom:var(--s-6)}
 .state{display:flex;flex-direction:column;gap:var(--s-2);align-items:flex-start;min-width:0}
 .state>.eyebrow{margin-bottom:2px}
-.btn{font:var(--t-body);font-weight:700;min-height:48px;padding:10px 22px;border-radius:var(--btn-radius);border:var(--bw) solid var(--c-borderStrong);box-shadow:var(--btn-shadow);cursor:pointer;transition:transform .08s,box-shadow .08s,background-color .08s}
-.btn.primary{background:var(--c-primary);color:var(--c-onPrimary)}
-.btn.secondary{background:var(--c-surface);color:var(--c-text)}
-.btn.primary:hover,.btn.primary.is-hover{background:var(--c-primaryHover)}
-.btn.secondary:hover,.btn.secondary.is-hover{background:var(--c-sunken)}
-.btn:hover,.btn.is-hover{transform:translate(var(--btn-shift),var(--btn-shift));box-shadow:none}
-.btn:active{transform:translate(calc(var(--btn-shift) * 2),calc(var(--btn-shift) * 2))}
-.btn:focus-visible,.btn.is-focus,.team:focus-visible,.team.is-focus,.field input:focus-visible,.field input.is-focus{outline:3px solid var(--c-focus);outline-offset:3px}
-.btn:disabled{background:var(--c-sunken);color:var(--c-muted);border-color:var(--c-border);box-shadow:none;transform:none;cursor:not-allowed}
-.field{display:flex;flex-direction:column;gap:6px;width:100%}
-.field label{font:var(--t-small);font-weight:700}
-.field input{font:var(--t-body);min-height:48px;padding:10px 12px;width:100%;background:var(--c-surface);color:var(--c-text);border:var(--bw) solid var(--c-borderStrong);border-radius:var(--r-sm)}
-.field input:hover,.field input.is-hover{background:var(--c-sunken)}
-.field input:disabled{background:var(--c-sunken);color:var(--c-muted);border-color:var(--c-border);cursor:not-allowed}
-.field .hint{font:var(--t-small);color:var(--c-muted)}
-.field .err{font:var(--t-small);font-weight:700;color:var(--c-error)}
-.field input[aria-invalid="true"]{border-color:var(--c-error)}
-.badge{display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;border-radius:var(--badge-radius);border:var(--badge-bw) solid currentColor;font:var(--t-caption);font-weight:var(--w-caption);letter-spacing:var(--caption-track);text-transform:var(--caption-case)}
-.badge.ok{background:var(--c-successBg);color:var(--c-success)}
-.badge.bad{background:var(--c-errorBg);color:var(--c-error)}
-.badge.wait{background:var(--c-warningBg);color:var(--c-warning)}
-.badge.plain{background:var(--c-sunken);color:var(--c-text)}
-.team{display:flex;flex-direction:column;gap:2px;width:100%;min-height:76px;padding:12px 16px;text-align:left;font:var(--t-small);color:var(--c-text);background:var(--c-surface);border:var(--bw) solid var(--c-borderStrong);border-radius:var(--r-md);cursor:pointer}
-.team strong{font:var(--t-h3);font-weight:var(--w-h3)}
-.team span{font-variant-numeric:tabular-nums}
-.team[aria-pressed="true"]::after{content:"Your pick";align-self:flex-start;margin-top:6px;padding:2px 8px;border:1.5px solid currentColor;border-radius:var(--badge-radius);font:700 .6875rem/1.3 var(--font-body);letter-spacing:.06em;text-transform:uppercase}
-.team:hover,.team.is-hover{background:var(--c-sunken)}
-.team[aria-pressed="true"]{background:var(--picked-bg,var(--c-accent));color:var(--c-onAccent);box-shadow:var(--sh-1)}
-.team:disabled{background:var(--c-sunken);color:var(--c-muted);border-color:var(--c-border);cursor:not-allowed}
 </style>
 <section id="components">
   <p class="eyebrow">05</p>
   <h2 class="sec-title">Components</h2>
-  <p class="sec-note">Six shared components. The markup is identical in both systems; only the tokens change. Each is shown in its default, hover, focus and disabled states.</p>
+  <p class="sec-note">The app's screens are built from these same classes, in ui.css. Each control is shown in its default, hover, focus and disabled states.</p>
 
   <h3 class="subhead">Button</h3>
   <div class="comp">
@@ -349,11 +203,11 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
 
   <h3 class="subhead">Text input</h3>
   <div class="comp">
-    <div class="state"><span class="eyebrow">Default</span><div class="field"><label for="in-default">Your name</label><input id="in-default" type="text" value="Hillary"><span class="hint">What should we call you?</span></div></div>
+    <div class="state"><span class="eyebrow">Default</span><div class="field"><label for="in-default">Your name</label><input id="in-default" type="text" value="Hillary"><p class="hint">What should we call you?</p></div></div>
     <div class="state"><span class="eyebrow">Hover</span><div class="field"><label for="in-hover">Your name</label><input id="in-hover" class="is-hover" type="text" value="Hillary"></div></div>
     <div class="state"><span class="eyebrow">Focus</span><div class="field"><label for="in-focus">Your name</label><input id="in-focus" class="is-focus" type="text" value="Hillary"></div></div>
     <div class="state"><span class="eyebrow">Disabled</span><div class="field"><label for="in-disabled">Your name</label><input id="in-disabled" type="text" value="Hillary" disabled></div></div>
-    <div class="state"><span class="eyebrow">Error</span><div class="field"><label for="in-error">Email</label><input id="in-error" type="email" value="hillary@" aria-invalid="true" aria-describedby="in-error-msg"><span class="err" id="in-error-msg">Enter an email address like name@example.com.</span></div></div>
+    <div class="state"><span class="eyebrow">Error</span><div class="field"><label for="in-error">Email</label><input id="in-error" type="email" value="hillary@" aria-invalid="true" aria-describedby="in-error-msg"><p class="field-error" id="in-error-msg">Enter an email address like name@example.com.</p></div></div>
   </div>
 
   <h3 class="subhead">Team button</h3>
@@ -372,7 +226,7 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
 
   <h3 class="subhead">Stamp</h3>
   <div class="comp">
-    <div class="state"><span class="eyebrow">The signature mark of each system</span><span class="stamp" data-stamp-static></span><span class="small">A label, not a control, so it has no hover or focus state. It is the one decorative piece that changes character between systems: a label-maker tag, a dateline or a gold seal.</span></div>
+    <div class="state"><span class="eyebrow">The signature mark</span><span class="stamp" data-stamp-static></span><span class="small">A label, not a control, so it has no hover or focus state. The gold seal is the one purely decorative piece.</span></div>
   </div>
 
   <h3 class="subhead">Card</h3>
@@ -381,25 +235,32 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
     <div class="state"><span class="eyebrow">Raised (hover, or the featured game)</span><div class="card" style="width:100%"><h3>Dallas Cowboys at Philadelphia Eagles</h3><p class="small">Kicks off Sun, Dec 13, 4:25 PM ET</p><a href="#components">Make a pick</a></div></div>
     <div class="state"><span class="eyebrow">Link focus</span><div class="card" style="width:100%;box-shadow:var(--sh-1)"><h3>Dallas Cowboys at Philadelphia Eagles</h3><p class="small">Kicks off Sun, Dec 13, 4:25 PM ET</p><a href="#components" class="is-focus">Make a pick</a></div></div>
   </div>
-</section>
-<style>
-a{color:var(--c-primary);font-weight:700;text-underline-offset:3px}
-a:hover{color:var(--c-primaryHover)}
-a:focus-visible,a.is-focus{outline:3px solid var(--c-focus);outline-offset:3px;border-radius:2px}
-</style>
+  <h3 class="subhead">Empty, loading and error states</h3>
+  <div class="comp">
+    <div class="state"><span class="eyebrow">Empty list</span><div class="empty-state" style="width:100%"><p>No picks yet. <a href="#components">Make your first pick</a> from this week's games.</p></div></div>
+    <div class="state"><span class="eyebrow">Loading</span><div class="loading" style="width:100%"><p>Loading games…</p><div class="skeleton"></div><div class="skeleton"></div></div></div>
+    <div class="state"><span class="eyebrow">Error</span><div class="error-state" style="width:100%"><h3>Something went wrong</h3><p>We could not load this page. Your data has not been changed.</p><button type="button" class="btn primary">Try again</button></div></div>
+  </div>
 
-</div>
+  <h3 class="subhead">Explainer and confirmation</h3>
+  <div class="comp">
+    <div class="state"><span class="eyebrow">Plain-language explainer</span><details class="explain"><summary>What is a pick'em?</summary><p>You pick who wins each game. No points, no money, no roster.</p></details></div>
+    <div class="state"><span class="eyebrow">Confirm before deleting</span><details class="confirm"><summary>Remove this pick</summary><div><p>This removes your pick for this game.</p><button type="button" class="btn danger">Yes, remove my pick</button></div></details></div>
+    <div class="state"><span class="eyebrow">Week links</span><ul class="week-nav"><li><a href="#components">Week 14</a></li><li><a href="#components" aria-current="page">Week 15</a></li><li><a href="#components">Week 16</a></li></ul></div>
+  </div>
+</section>
+
 </div>
 
 <script>
-const NAMES = {"blend":"Pixie Collage","pop":"Collage Pop","brief":"Morning Brief","pixie":"Pixie Dust"};
+const NAMES = {"blend":"Pixie Collage"};
 const TOKEN_NAMES = ["bg","surface","sunken","text","muted","border","borderStrong","primary","onPrimary","primaryHover","accent","onAccent","accent2","onAccent2","success","warning","error","successBg","warningBg","errorBg","focus"];
-const PAIRS = [["text","bg",4.5,"Body text on the page"],["text","surface",4.5,"Body text on cards"],["text","sunken",4.5,"Body text on sunken areas"],["muted","bg",4.5,"Secondary text on the page"],["muted","surface",4.5,"Secondary text on cards"],["muted","sunken",4.5,"Secondary text on sunken areas"],["primary","bg",4.5,"Links on the page"],["primary","surface",4.5,"Links on cards"],["onPrimary","primary",4.5,"Primary button label"],["onPrimary","primaryHover",4.5,"Primary button label, hover"],["onAccent","accent",4.5,"Text on the highlight color"],["onAccent2","accent2",4.5,"Text on the second accent"],["success","bg",4.5,"Success text on the page"],["success","surface",4.5,"Success text on cards"],["success","successBg",4.5,"Success badge"],["warning","bg",4.5,"Warning text on the page"],["warning","surface",4.5,"Warning text on cards"],["warning","warningBg",4.5,"Warning badge"],["error","bg",4.5,"Error text on the page"],["error","surface",4.5,"Error text on cards"],["error","errorBg",4.5,"Error badge"],["borderStrong","bg",3,"Input and button outlines"],["borderStrong","surface",3,"Input outlines on cards"],["focus","bg",3,"Focus outline on the page"],["focus","surface",3,"Focus outline on cards"]];
+const PAIRS = [["text","bg",4.5,"Body text on the page"],["text","surface",4.5,"Body text on cards"],["text","sunken",4.5,"Body text on sunken areas"],["muted","bg",4.5,"Secondary text on the page"],["muted","surface",4.5,"Secondary text on cards"],["muted","sunken",4.5,"Secondary text on sunken areas"],["primary","bg",4.5,"Links on the page"],["primary","surface",4.5,"Links on cards"],["onPrimary","primary",4.5,"Primary button label"],["onPrimary","primaryHover",4.5,"Primary button label, hover"],["onAccent","accent",4.5,"Text on the highlight color"],["onAccent2","accent2",4.5,"Text on the second accent"],["success","bg",4.5,"Success text on the page"],["success","surface",4.5,"Success text on cards"],["success","successBg",4.5,"Success badge"],["warning","bg",4.5,"Warning text on the page"],["warning","surface",4.5,"Warning text on cards"],["warning","warningBg",4.5,"Warning badge"],["error","bg",4.5,"Error text on the page"],["error","surface",4.5,"Error text on cards"],["error","errorBg",4.5,"Error badge"],["borderStrong","bg",3,"Input and button outlines"],["borderStrong","surface",3,"Input outlines on cards"],["surface","error",4.5,"Delete button label"],["text","errorBg",4.5,"Text in an error box"],["primary","sunken",4.5,"Links on sunken areas"],["focus","bg",3,"Focus outline on the page"],["focus","surface",3,"Focus outline on cards"]];
 function lum(hex){const n=parseInt(hex.slice(1),16);return [n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}).reduce((a,v,i)=>a+v*[0.2126,0.7152,0.0722][i],0)}
 function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
 
 (function () {
-  var root = document.getElementById("specimen");
+  var root = document.documentElement;
   var USES = {
     bg: "Page background", surface: "Cards, inputs", sunken: "Hover and disabled fills", text: "Body text and headlines",
     muted: "Secondary text", border: "Dividers, quiet outlines", borderStrong: "Input and button outlines",
@@ -409,10 +270,7 @@ function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math
     successBg: "Success badge fill", warningBg: "Warning badge fill", errorBg: "Error badge fill", focus: "Keyboard focus outline"
   };
   var META = {
-    blend: { photo: "/design-system/img/scrimmage.jpg", stamp: "In your stars", trend: "Your combination of the three", blurb: "Pixie Dust's colors, storybook headlines, moon-and-stars sky and gold seal, with Collage Pop's cut-out photos and Morning Brief's clean body text.", shape: "Round corners, pill buttons, an iridescent edge on cards, white-edged photo cut-outs with tape and a polaroid, a soft blurred sky with no seams" },
-    pop: { photo: "/design-system/img/scrimmage.jpg", stamp: "No betting", trend: "Your brief: girly pop collage, matched to the board you sent", blurb: "A scrapbook page: cut-out photos with white edges, torn paper, tape, a polaroid, handwriting and doodles on newsprint. Sky blue, blush pink and butter yellow against warm ink.", shape: "Paper cards with soft shadows and tape, a label-maker tag, handwritten headlines, torn-paper highlight" },
-    brief: { photo: "/design-system/img/fan.jpg", stamp: "Wed · Dec 9", trend: "Your brief: a smart morning sports newsletter", blurb: "The newsletter you read before work: a serif headline, white space, thin rules and one highlighter stroke. Calm, so the writing carries the personality.", shape: "Hairlines, small corners, soft shadows" },
-    pixie: { photo: "/design-system/img/fan.jpg", stamp: "In your stars", trend: "Pinterest 2027: Pixiedusted, with a horoscope turn", blurb: "Your horoscope, but for football. Moons, stars and a constellation drift behind a garden palette by day and an indigo night sky with gold after dark. The highlight shimmers slowly, like a mood ring.", shape: "Round corners, pill buttons, an iridescent edge on cards, a glowing moon-shaped photo, a gold seal, stars and a crescent in the background" }
+    blend: { photo: "/img/scrimmage.jpg", stamp: "In your stars", trend: "Your combination of the three", blurb: "Your horoscope, but for football. A garden palette by day and an indigo night sky with gold after dark, storybook headlines, clean body text, and photos cut out and taped down like a scrapbook.", shape: "Round corners, pill buttons, an iridescent edge on cards, white-edged photo cut-outs with tape and a polaroid, a soft blurred sky with no seams" },
   };
   var SPACE_USE = ["Icon gaps", "Inside badges", "Between label and input", "Inside buttons", "Card padding", "Between cards", "Between sections", "Page top and bottom"];
 
@@ -432,6 +290,7 @@ function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math
 
   function buildCompare() {
     var grid = document.getElementById("cmp-grid"), template = document.getElementById("cmp-template");
+    if (!grid) return;
     Object.keys(NAMES).forEach(function (key) {
       var card = template.content.firstElementChild.cloneNode(true);
       card.setAttribute("data-sys", key);
@@ -471,14 +330,14 @@ function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math
   }
 
   function render() {
-    var sysKey = root.getAttribute("data-sys"), mode = root.getAttribute("data-mode");
+    var sysKey = "blend", mode = root.getAttribute("data-mode");
     updateCompare(sysKey, mode);
     document.getElementById("sys-name").textContent = NAMES[sysKey] + ".";
     document.getElementById("sys-blurb").textContent = META[sysKey].blurb;
     document.querySelector(".intro [data-stamp]").textContent = META[sysKey].stamp;
     document.querySelector(".intro [data-main]").src = META[sysKey].photo;
     document.querySelector("[data-stamp-static]").textContent = META[sysKey].stamp;
-    document.getElementById("sys-trend").textContent = "Source: " + META[sysKey].trend + ". Shape: " + META[sysKey].shape + ".";
+    document.getElementById("sys-trend").textContent = "Shape: " + META[sysKey].shape + ".";
     var styles = getComputedStyle(root), tokens = readTokens(styles);
 
     document.querySelectorAll(".seg button").forEach(function (button) {
@@ -543,8 +402,7 @@ function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math
 
   document.querySelectorAll(".seg button").forEach(function (button) {
     button.addEventListener("click", function () {
-      if (button.dataset.sys) root.setAttribute("data-sys", button.dataset.sys);
-      if (button.dataset.mode) root.setAttribute("data-mode", button.dataset.mode);
+            if (button.dataset.mode) { root.setAttribute("data-mode", button.dataset.mode); try { localStorage.setItem("mode", button.dataset.mode); } catch (e) {} }
       render();
     });
   });
@@ -555,8 +413,9 @@ function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math
   });
 
   // Start in the viewer's own light or dark setting.
-  var theme = document.documentElement.getAttribute("data-theme");
-  var dark = theme ? theme === "dark" : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  // The same saved choice the app's light/dark button uses.
+  var saved = null; try { saved = localStorage.getItem("mode"); } catch (e) {}
+  var dark = saved ? saved === "dark" : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   root.setAttribute("data-mode", dark ? "dark" : "light");
   buildCompare();
   render();

@@ -90,7 +90,7 @@ export function PickForm({ gameId, pickId, awayTeam, homeTeam, initialValues }: 
         )}
       </div>
 
-      <button type="submit" disabled={pending}>
+      <button type="submit" className="btn primary" disabled={pending}>
         {pending ? "Saving…" : pickId ? "Save changes" : "Save my pick"}
       </button>
     </form>

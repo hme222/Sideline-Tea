@@ -1,5 +1,5 @@
-/* Pixie Collage: every design token for this system lives in this file.
-   Scope: any element with data-sys="blend". Light and dark values: data-mode="light" or "dark". */
+/* Sideline Tea design tokens (Pixie Collage). Every color, font, size, space, radius and shadow
+   in the app and the style guide comes from this one file. Nothing else sets a raw value. */
 
 @font-face { font-family: "Fraunces"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/fraunces-var.woff2") format("woff2"); }
 @font-face { font-family: "Fraunces"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("fonts/fraunces-var-italic.woff2") format("woff2"); }
@@ -7,18 +7,21 @@
 @font-face { font-family: "Geist"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/geist-600.woff2") format("woff2"); }
 @font-face { font-family: "Geist"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/geist-700.woff2") format("woff2"); }
 
-/* Type, spacing, shape, and how this system treats cards, labels and photos */
-[data-sys="blend"] {
+/* Type, spacing, shape, and how cards, labels and photos are treated */
+:root {
   --flourish:"";
   --mark-size:auto;
   --mark-anim:none;
   --picked-bg:var(--c-accent);
-  --pattern-repeat:repeat;
-  --pattern-attachment:scroll;
   --mark-clip:none;
   --main-border-image:none;
   --cut:none;
   --variation:normal;
+  --page:720px;
+  --measure:60ch;
+  --tap:48px;
+  --focus-ring:3px solid var(--c-focus);
+  --focus-offset:3px;
   --font-display:"Fraunces",Georgia,serif;
   --font-body:"Geist",system-ui,sans-serif;
   --variation:"SOFT" 100,"WONK" 1;
@@ -71,7 +74,6 @@
   --mark-ink:var(--c-onAccent);
   --pattern-size:280px 280px,100% 100%,100% 100%,100% 100%,100% 100%;
   --pattern-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;
-  --pattern-attachment:scroll,fixed,fixed,fixed,fixed;
   --display-case:none;
   --display-track:-.015em;
   --mark-tilt:0deg;
@@ -107,8 +109,8 @@
   --photo-halftone:none;
 }
 
-/* Colors, light mode */
-[data-sys="blend"][data-mode="light"] {
+/* Colors, light mode (the default) */
+:root, [data-mode="light"] {
   --c-bg:#F6F2E4;
   --c-surface:#FFFDF6;
   --c-sunken:#EAE4CE;
@@ -140,14 +142,20 @@
   --n-8:#35335C;
   --n-9:#1E1D3D;
   --n-10:#14132B;
+  --c-paper:#FFFDF8;
+  --c-paperInk:#2A1D17;
+  --c-stripe:#9CC9EA;
+  --c-newsprint:#EFE3CC;
+  --c-newsInk:rgba(42,29,23,.62);
+  --paper-shadow:rgba(30,20,15,.38);
   --shadow-ink:rgba(196,128,146,.26);
   --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='.7'/%3E%3C/filter%3E%3Cg filter='url(%23b)'%3E%3Cpath d='M150 60L182 84L170 124L206 150L236 128' fill='none' stroke='%23C29A3C' stroke-width='.8' opacity='.28'/%3E%3Ccircle cx='150' cy='60' r='2' fill='%23C29A3C'/%3E%3Ccircle cx='182' cy='84' r='2' fill='%23C29A3C'/%3E%3Ccircle cx='170' cy='124' r='2' fill='%23C29A3C'/%3E%3Ccircle cx='206' cy='150' r='2' fill='%23C29A3C'/%3E%3Ccircle cx='236' cy='128' r='2' fill='%23C29A3C'/%3E%3Cpath d='M52 43A15 15 0 1 0 52 73A9.3 15 0 0 1 52 43Z' fill='%23C29A3C' opacity='.55'/%3E%3Cpath d='M86 31Q86 36 91 36Q86 36 86 41Q86 36 81 36Q86 36 86 31Z' fill='%23D98AA0' opacity='.5'/%3E%3Cpath d='M40 167Q40 176 49 176Q40 176 40 185Q40 176 31 176Q40 176 40 167Z' fill='%23C29A3C' opacity='.5'/%3E%3Cpath d='M118 208.5Q118 214 123.5 214Q118 214 118 219.5Q118 214 112.5 214Q118 214 118 208.5Z' fill='%239A8CCB' opacity='.5'/%3E%3Cpath d='M238 219Q238 226 245 226Q238 226 238 233Q238 226 231 226Q238 226 238 219Z' fill='%23D98AA0' opacity='.45'/%3E%3Cpath d='M120 124Q120 128 124 128Q120 128 120 132Q120 128 116 128Q120 128 120 124Z' fill='%23C29A3C' opacity='.45'/%3E%3Ccircle cx='20' cy='110' r='1.5' fill='%23C29A3C' opacity='.45'/%3E%3Ccircle cx='200' cy='20' r='1.5' fill='%239A8CCB' opacity='.45'/%3E%3Ccircle cx='76' cy='250' r='1.5' fill='%23D98AA0' opacity='.45'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse 75% 60% at 6% 2%,rgba(242,196,207,.5),transparent 74%),radial-gradient(ellipse 70% 55% at 98% 14%,rgba(214,204,242,.46),transparent 74%),radial-gradient(ellipse 80% 60% at 62% 104%,rgba(246,232,181,.5),transparent 74%),radial-gradient(ellipse 65% 50% at 16% 72%,rgba(207,224,180,.36),transparent 74%);
   --photo-blend:normal;
   color-scheme:light;
 }
 
-/* Colors, dark mode */
-[data-sys="blend"][data-mode="dark"] {
+/* Colors, dark mode, when chosen with the toggle */
+[data-mode="dark"] {
   --c-bg:#14132B;
   --c-surface:#1E1D3D;
   --c-sunken:#0D0C1F;
@@ -179,8 +187,61 @@
   --n-8:#EAE4CE;
   --n-9:#F6F2E4;
   --n-10:#FFFDF6;
+  --c-paper:#FFFDF8;
+  --c-paperInk:#2A1D17;
+  --c-stripe:#9CC9EA;
+  --c-newsprint:#EFE3CC;
+  --c-newsInk:rgba(42,29,23,.62);
+  --paper-shadow:rgba(30,20,15,.38);
   --shadow-ink:rgba(0,0,0,.55);
   --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='.7'/%3E%3C/filter%3E%3Cg filter='url(%23b)'%3E%3Cpath d='M150 60L182 84L170 124L206 150L236 128' fill='none' stroke='%23F1D98A' stroke-width='.8' opacity='.28'/%3E%3Ccircle cx='150' cy='60' r='2' fill='%23F1D98A'/%3E%3Ccircle cx='182' cy='84' r='2' fill='%23F1D98A'/%3E%3Ccircle cx='170' cy='124' r='2' fill='%23F1D98A'/%3E%3Ccircle cx='206' cy='150' r='2' fill='%23F1D98A'/%3E%3Ccircle cx='236' cy='128' r='2' fill='%23F1D98A'/%3E%3Cpath d='M52 43A15 15 0 1 0 52 73A9.3 15 0 0 1 52 43Z' fill='%23F1D98A' opacity='.55'/%3E%3Cpath d='M86 31Q86 36 91 36Q86 36 86 41Q86 36 81 36Q86 36 86 31Z' fill='%23F2C4CF' opacity='.5'/%3E%3Cpath d='M40 167Q40 176 49 176Q40 176 40 185Q40 176 31 176Q40 176 40 167Z' fill='%23F1D98A' opacity='.5'/%3E%3Cpath d='M118 208.5Q118 214 123.5 214Q118 214 118 219.5Q118 214 112.5 214Q118 214 118 208.5Z' fill='%23CFC4F2' opacity='.5'/%3E%3Cpath d='M238 219Q238 226 245 226Q238 226 238 233Q238 226 231 226Q238 226 238 219Z' fill='%23F2C4CF' opacity='.45'/%3E%3Cpath d='M120 124Q120 128 124 128Q120 128 120 132Q120 128 116 128Q120 128 120 124Z' fill='%23F1D98A' opacity='.45'/%3E%3Ccircle cx='20' cy='110' r='1.5' fill='%23F1D98A' opacity='.45'/%3E%3Ccircle cx='200' cy='20' r='1.5' fill='%23CFC4F2' opacity='.45'/%3E%3Ccircle cx='76' cy='250' r='1.5' fill='%23F2C4CF' opacity='.45'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse 75% 60% at 6% 2%,rgba(140,120,255,.24),transparent 74%),radial-gradient(ellipse 70% 55% at 98% 14%,rgba(233,199,107,.11),transparent 74%),radial-gradient(ellipse 80% 60% at 62% 104%,rgba(242,196,207,.12),transparent 74%),radial-gradient(ellipse 65% 50% at 16% 72%,rgba(120,200,190,.10),transparent 74%);
   --photo-blend:normal;
   color-scheme:dark;
+}
+
+/* Colors, dark mode, when the device asks for dark and no choice has been made */
+@media (prefers-color-scheme: dark) {
+:root:not([data-mode]) {
+  --c-bg:#14132B;
+  --c-surface:#1E1D3D;
+  --c-sunken:#0D0C1F;
+  --c-text:#F4EEDC;
+  --c-muted:#BDB9D9;
+  --c-border:#35335C;
+  --c-borderStrong:#A9A6D6;
+  --c-primary:#E9C76B;
+  --c-onPrimary:#1A1630;
+  --c-primaryHover:#F3DA93;
+  --c-accent:#F2C4CF;
+  --c-onAccent:#2B2A1F;
+  --c-accent2:#CFC4F2;
+  --c-onAccent2:#2B2A1F;
+  --c-success:#8FD98A;
+  --c-warning:#EBCB6B;
+  --c-error:#FFA0B0;
+  --c-successBg:#17321A;
+  --c-warningBg:#3A2F08;
+  --c-errorBg:#4A1C26;
+  --c-focus:#F2C4CF;
+  --n-1:#14132B;
+  --n-2:#1E1D3D;
+  --n-3:#35335C;
+  --n-4:#5F5D48;
+  --n-5:#8E8C6E;
+  --n-6:#B9B596;
+  --n-7:#D8D2B6;
+  --n-8:#EAE4CE;
+  --n-9:#F6F2E4;
+  --n-10:#FFFDF6;
+  --c-paper:#FFFDF8;
+  --c-paperInk:#2A1D17;
+  --c-stripe:#9CC9EA;
+  --c-newsprint:#EFE3CC;
+  --c-newsInk:rgba(42,29,23,.62);
+  --paper-shadow:rgba(30,20,15,.38);
+  --shadow-ink:rgba(0,0,0,.55);
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='.7'/%3E%3C/filter%3E%3Cg filter='url(%23b)'%3E%3Cpath d='M150 60L182 84L170 124L206 150L236 128' fill='none' stroke='%23F1D98A' stroke-width='.8' opacity='.28'/%3E%3Ccircle cx='150' cy='60' r='2' fill='%23F1D98A'/%3E%3Ccircle cx='182' cy='84' r='2' fill='%23F1D98A'/%3E%3Ccircle cx='170' cy='124' r='2' fill='%23F1D98A'/%3E%3Ccircle cx='206' cy='150' r='2' fill='%23F1D98A'/%3E%3Ccircle cx='236' cy='128' r='2' fill='%23F1D98A'/%3E%3Cpath d='M52 43A15 15 0 1 0 52 73A9.3 15 0 0 1 52 43Z' fill='%23F1D98A' opacity='.55'/%3E%3Cpath d='M86 31Q86 36 91 36Q86 36 86 41Q86 36 81 36Q86 36 86 31Z' fill='%23F2C4CF' opacity='.5'/%3E%3Cpath d='M40 167Q40 176 49 176Q40 176 40 185Q40 176 31 176Q40 176 40 167Z' fill='%23F1D98A' opacity='.5'/%3E%3Cpath d='M118 208.5Q118 214 123.5 214Q118 214 118 219.5Q118 214 112.5 214Q118 214 118 208.5Z' fill='%23CFC4F2' opacity='.5'/%3E%3Cpath d='M238 219Q238 226 245 226Q238 226 238 233Q238 226 231 226Q238 226 238 219Z' fill='%23F2C4CF' opacity='.45'/%3E%3Cpath d='M120 124Q120 128 124 128Q120 128 120 132Q120 128 116 128Q120 128 120 124Z' fill='%23F1D98A' opacity='.45'/%3E%3Ccircle cx='20' cy='110' r='1.5' fill='%23F1D98A' opacity='.45'/%3E%3Ccircle cx='200' cy='20' r='1.5' fill='%23CFC4F2' opacity='.45'/%3E%3Ccircle cx='76' cy='250' r='1.5' fill='%23F2C4CF' opacity='.45'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse 75% 60% at 6% 2%,rgba(140,120,255,.24),transparent 74%),radial-gradient(ellipse 70% 55% at 98% 14%,rgba(233,199,107,.11),transparent 74%),radial-gradient(ellipse 80% 60% at 62% 104%,rgba(242,196,207,.12),transparent 74%),radial-gradient(ellipse 65% 50% at 16% 72%,rgba(120,200,190,.10),transparent 74%);
+  --photo-blend:normal;
+  color-scheme:dark;
+}
 }

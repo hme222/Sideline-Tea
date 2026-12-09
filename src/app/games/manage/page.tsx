@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Loading } from "@/components/loading";
 import Link from "next/link";
 import { Suspense } from "react";
 import { WeekNav } from "@/components/week-nav";
@@ -28,7 +29,7 @@ export default function ManageSchedulePage({ searchParams }: { searchParams: Sea
         <PullScheduleButton />
       </section>
 
-      <Suspense fallback={<p>Loading the schedule…</p>}>
+      <Suspense fallback={<Loading label="Loading the schedule…" />}>
         <ManageContent searchParams={searchParams} />
       </Suspense>
     </>

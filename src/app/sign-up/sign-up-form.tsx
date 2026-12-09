@@ -33,7 +33,7 @@ export function SignUpForm() {
         hint="At least 8 characters."
         error={state.errors.password}
       />
-      <button type="submit" disabled={pending}>
+      <button type="submit" className="btn primary" disabled={pending}>
         {pending ? "Creating your account…" : "Create account"}
       </button>
     </form>

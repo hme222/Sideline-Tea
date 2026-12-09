@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Loading } from "@/components/loading";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { NEWS_SOURCE } from "@/lib/news";
@@ -18,7 +19,7 @@ export default function TeaPage() {
         Written by AI from today&rsquo;s {NEWS_SOURCE} headlines. &ldquo;Between the lines&rdquo;
         is a read, not reporting. Follow the source link for the full story.
       </p>
-      <Suspense fallback={<p>Loading…</p>}>
+      <Suspense fallback={<Loading label="Loading…" />}>
         <TeaContent />
       </Suspense>
     </>
