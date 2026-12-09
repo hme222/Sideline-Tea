@@ -1,0 +1,174 @@
+/* Pixie Dust: every design token for this system lives in this file.
+   Scope: any element with data-sys="pixie". Light and dark values: data-mode="light" or "dark". */
+
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/fraunces-var.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("fonts/fraunces-var-italic.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/figtree-400.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/figtree-600.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/figtree-700.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/figtree-800.woff2") format("woff2"); }
+
+/* Type, spacing, shape, and how this system treats cards, labels and photos */
+[data-sys="pixie"] {
+  --font-display:"Fraunces",Georgia,serif;
+  --font-body:"Figtree",system-ui,sans-serif;
+  --variation:"SOFT" 100,"WONK" 1;
+  --t-display:clamp(2.5rem,9vw,3.5rem)/1.02 var(--font-display);
+  --w-display:600;
+  --t-h1:2.375rem/1.1 var(--font-display);
+  --w-h1:600;
+  --t-h2:1.75rem/1.15 var(--font-display);
+  --w-h2:600;
+  --t-h3:1.25rem/1.25 var(--font-display);
+  --w-h3:600;
+  --t-body:1.0625rem/1.55 var(--font-body);
+  --w-body:400;
+  --t-small:.875rem/1.45 var(--font-body);
+  --w-small:600;
+  --t-caption:.75rem/1.35 var(--font-body);
+  --w-caption:800;
+  --caption-track:.1em;
+  --caption-case:uppercase;
+  --s-1:4px;
+  --s-2:8px;
+  --s-3:12px;
+  --s-4:16px;
+  --s-5:24px;
+  --s-6:32px;
+  --s-7:48px;
+  --s-8:64px;
+  --r-sm:10px;
+  --r-md:18px;
+  --r-lg:28px;
+  --r-pill:999px;
+  --bw:1.5px;
+  --sh-1:0 2px 10px var(--shadow-ink);
+  --sh-2:0 8px 26px var(--shadow-ink),0 0 30px rgba(233,217,166,.45);
+  --sh-3:0 16px 44px var(--shadow-ink),0 0 48px rgba(233,217,166,.55);
+  --card-border:transparent;
+  --btn-radius:var(--r-pill);
+  --btn-shadow:var(--sh-1);
+  --btn-shift:0px;
+  --badge-radius:var(--r-pill);
+  --badge-bw:0px;
+  --tilt:0deg;
+  --tape:0;
+  --mark-bg:linear-gradient(100deg,#F2C4CF,#F7EFD2,#CFE0B4,#C4DCF2,#E3CDF2,#F2C4CF);
+  --mark-size:260% 100%;
+  --mark-anim:shimmer 7s ease-in-out infinite alternate;
+  --picked-bg:linear-gradient(120deg,#F2C4CF,#F7EFD2 55%,#CFE0B4);
+  --flourish:'\2726';
+  --mark-pad:0 .2em;
+  --mark-ink:var(--c-onAccent);
+  --pattern-size:280px 280px,100% 900px,100% 900px,100% 900px;
+  --display-case:none;
+  --display-track:-.015em;
+  --mark-tilt:0deg;
+  --mark-style:italic;
+  --display-shadow:none;
+  --grain:none;
+  --title-rule:1px solid var(--c-warning);
+  --card-bg:linear-gradient(var(--c-surface),var(--c-surface)) padding-box,linear-gradient(120deg,#F2C4CF,#E9D9A6,#CFE0B4,#BFD8F0,#E3CDF2) border-box;
+  --stitch:0 solid transparent;
+  --corners:none;
+  --stamp-bg:var(--c-surface);
+  --stamp-ink:var(--c-warning);
+  --stamp-border:3px double var(--c-warning);
+  --stamp-radius:999px;
+  --stamp-rotate:-3deg;
+  --stamp-font:var(--font-display);
+  --stamp-shadow:none;
+  --collage-display:none;
+  --stage-aspect:auto;
+  --main-position:relative;
+  --main-inset:auto;
+  --main-width:76%;
+  --main-aspect:1/1;
+  --main-rotate:0deg;
+  --main-clip:none;
+  --main-radius:50%;
+  --main-border:2px solid #E9C76B;
+  --main-shadow:0 0 0 9px rgba(233,199,107,.2),0 0 0 10px rgba(233,199,107,.55),0 0 54px rgba(242,196,207,.6),0 10px 30px var(--shadow-ink);
+  --main-drop:none;
+  --photo-filter:saturate(.95) brightness(1.06) contrast(.94);
+  --photo-tint:conic-gradient(from 200deg at 78% 12%,rgba(255,170,195,.85),rgba(255,236,170,.75),rgba(175,230,195,.75),rgba(165,200,255,.75),rgba(220,175,255,.75),rgba(255,170,195,.85));
+  --photo-halftone:none;
+}
+
+/* Colors, light mode */
+[data-sys="pixie"][data-mode="light"] {
+  --c-bg:#F6F2E4;
+  --c-surface:#FFFDF6;
+  --c-sunken:#EAE4CE;
+  --c-text:#2B2A1F;
+  --c-muted:#5F5D48;
+  --c-border:#D8D2B6;
+  --c-borderStrong:#6C7650;
+  --c-primary:#55682A;
+  --c-onPrimary:#FFFFFF;
+  --c-primaryHover:#42521F;
+  --c-accent:#F2C4CF;
+  --c-onAccent:#2B2A1F;
+  --c-accent2:#CFE0B4;
+  --c-onAccent2:#2B2A1F;
+  --c-success:#2F6B2A;
+  --c-warning:#7A5A00;
+  --c-error:#A8324A;
+  --c-successBg:#DFEFD3;
+  --c-warningBg:#F6E8B5;
+  --c-errorBg:#F8DDE2;
+  --c-focus:#8A3D6B;
+  --n-1:#FFFDF6;
+  --n-2:#F6F2E4;
+  --n-3:#EAE4CE;
+  --n-4:#D8D2B6;
+  --n-5:#B9B596;
+  --n-6:#8E8C6E;
+  --n-7:#5F5D48;
+  --n-8:#35335C;
+  --n-9:#1E1D3D;
+  --n-10:#14132B;
+  --shadow-ink:rgba(196,128,146,.26);
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cpath d='M150 60L182 84L170 124L206 150L236 128' fill='none' stroke='%23C29A3C' stroke-width='.8' opacity='.28'/%3E%3Ccircle cx='150' cy='60' r='2' fill='%23C29A3C'/%3E%3Ccircle cx='182' cy='84' r='2' fill='%23C29A3C'/%3E%3Ccircle cx='170' cy='124' r='2' fill='%23C29A3C'/%3E%3Ccircle cx='206' cy='150' r='2' fill='%23C29A3C'/%3E%3Ccircle cx='236' cy='128' r='2' fill='%23C29A3C'/%3E%3Cpath d='M52 43A15 15 0 1 0 52 73A9.3 15 0 0 1 52 43Z' fill='%23C29A3C' opacity='.55'/%3E%3Cpath d='M86 31Q86 36 91 36Q86 36 86 41Q86 36 81 36Q86 36 86 31Z' fill='%23D98AA0' opacity='.5'/%3E%3Cpath d='M40 167Q40 176 49 176Q40 176 40 185Q40 176 31 176Q40 176 40 167Z' fill='%23C29A3C' opacity='.5'/%3E%3Cpath d='M118 208.5Q118 214 123.5 214Q118 214 118 219.5Q118 214 112.5 214Q118 214 118 208.5Z' fill='%239A8CCB' opacity='.5'/%3E%3Cpath d='M238 219Q238 226 245 226Q238 226 238 233Q238 226 231 226Q238 226 238 219Z' fill='%23D98AA0' opacity='.45'/%3E%3Cpath d='M120 124Q120 128 124 128Q120 128 120 132Q120 128 116 128Q120 128 120 124Z' fill='%23C29A3C' opacity='.45'/%3E%3Ccircle cx='20' cy='110' r='1.5' fill='%23C29A3C' opacity='.45'/%3E%3Ccircle cx='200' cy='20' r='1.5' fill='%239A8CCB' opacity='.45'/%3E%3Ccircle cx='76' cy='250' r='1.5' fill='%23D98AA0' opacity='.45'/%3E%3C/svg%3E"),radial-gradient(60% 420px at 12% 0%,rgba(242,196,207,.5),transparent 70%),radial-gradient(55% 380px at 92% 6%,rgba(214,204,242,.55),transparent 70%),radial-gradient(50% 320px at 55% 34%,rgba(246,232,181,.5),transparent 70%);
+  --photo-blend:soft-light;
+  color-scheme:light;
+}
+
+/* Colors, dark mode */
+[data-sys="pixie"][data-mode="dark"] {
+  --c-bg:#14132B;
+  --c-surface:#1E1D3D;
+  --c-sunken:#0D0C1F;
+  --c-text:#F4EEDC;
+  --c-muted:#BDB9D9;
+  --c-border:#35335C;
+  --c-borderStrong:#A9A6D6;
+  --c-primary:#E9C76B;
+  --c-onPrimary:#1A1630;
+  --c-primaryHover:#F3DA93;
+  --c-accent:#F2C4CF;
+  --c-onAccent:#2B2A1F;
+  --c-accent2:#CFC4F2;
+  --c-onAccent2:#2B2A1F;
+  --c-success:#8FD98A;
+  --c-warning:#EBCB6B;
+  --c-error:#FFA0B0;
+  --c-successBg:#17321A;
+  --c-warningBg:#3A2F08;
+  --c-errorBg:#4A1C26;
+  --c-focus:#F2C4CF;
+  --n-1:#14132B;
+  --n-2:#1E1D3D;
+  --n-3:#35335C;
+  --n-4:#5F5D48;
+  --n-5:#8E8C6E;
+  --n-6:#B9B596;
+  --n-7:#D8D2B6;
+  --n-8:#EAE4CE;
+  --n-9:#F6F2E4;
+  --n-10:#FFFDF6;
+  --shadow-ink:rgba(0,0,0,.55);
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cpath d='M150 60L182 84L170 124L206 150L236 128' fill='none' stroke='%23F1D98A' stroke-width='.8' opacity='.28'/%3E%3Ccircle cx='150' cy='60' r='2' fill='%23F1D98A'/%3E%3Ccircle cx='182' cy='84' r='2' fill='%23F1D98A'/%3E%3Ccircle cx='170' cy='124' r='2' fill='%23F1D98A'/%3E%3Ccircle cx='206' cy='150' r='2' fill='%23F1D98A'/%3E%3Ccircle cx='236' cy='128' r='2' fill='%23F1D98A'/%3E%3Cpath d='M52 43A15 15 0 1 0 52 73A9.3 15 0 0 1 52 43Z' fill='%23F1D98A' opacity='.55'/%3E%3Cpath d='M86 31Q86 36 91 36Q86 36 86 41Q86 36 81 36Q86 36 86 31Z' fill='%23F2C4CF' opacity='.5'/%3E%3Cpath d='M40 167Q40 176 49 176Q40 176 40 185Q40 176 31 176Q40 176 40 167Z' fill='%23F1D98A' opacity='.5'/%3E%3Cpath d='M118 208.5Q118 214 123.5 214Q118 214 118 219.5Q118 214 112.5 214Q118 214 118 208.5Z' fill='%23CFC4F2' opacity='.5'/%3E%3Cpath d='M238 219Q238 226 245 226Q238 226 238 233Q238 226 231 226Q238 226 238 219Z' fill='%23F2C4CF' opacity='.45'/%3E%3Cpath d='M120 124Q120 128 124 128Q120 128 120 132Q120 128 116 128Q120 128 120 124Z' fill='%23F1D98A' opacity='.45'/%3E%3Ccircle cx='20' cy='110' r='1.5' fill='%23F1D98A' opacity='.45'/%3E%3Ccircle cx='200' cy='20' r='1.5' fill='%23CFC4F2' opacity='.45'/%3E%3Ccircle cx='76' cy='250' r='1.5' fill='%23F2C4CF' opacity='.45'/%3E%3C/svg%3E"),radial-gradient(60% 420px at 12% 0%,rgba(140,120,255,.22),transparent 70%),radial-gradient(55% 380px at 92% 6%,rgba(233,199,107,.12),transparent 70%),radial-gradient(50% 320px at 55% 34%,rgba(242,196,207,.10),transparent 70%);
+  --photo-blend:soft-light;
+  color-scheme:dark;
+}

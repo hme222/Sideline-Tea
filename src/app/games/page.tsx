@@ -1,0 +1,248 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { Explain } from "@/components/explain";
+import { formatTeamRecord } from "@/components/team-record";
+import { WeekNav } from "@/components/week-nav";
+import {
+  getCurrentWeek,
+  listGames,
+  listTeamRecords,
+  listWeeks,
+  type Game,
+  type TeamRecord,
+} from "@/data/games";
+import { countPicks, getPick, pickedTeam } from "@/data/picks";
+import { requireUser } from "@/lib/auth";
+import { first, isId, parseWeek, type SearchParams } from "@/lib/params";
+import { quickPick } from "../picks/actions";
+import { RESULT_LABELS } from "@/lib/terms";
+import { formatKickoff } from "@/lib/time";
+import { PullScheduleButton } from "./pull-schedule-button";
+
+export const metadata: Metadata = { title: "Games" };
+
+export default function GamesPage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <>
+      <h1>This week&rsquo;s games</h1>
+      <p>Pick who you think wins each game before it kicks off.</p>
+      <Explain term="pickem" />
+      <Explain term="homeAway" />
+      <Explain term="teamRecord" />
+
+      <Suspense fallback={<p>Loading games…</p>}>
+        <GamesContent searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
+  const user = await requireUser();
+  const params = await searchParams;
+  const requestedWeek = parseWeek(first(params.week));
+  // Set by a one-tap pick, so the page can confirm what she just chose.
+  const justId = first(params.just);
+  const justPicked = isId(justId) ? await getPick(user.id, justId) : null;
+  const [weeks, currentWeek, records, totalPicks] = await Promise.all([
+    listWeeks(user.id),
+    getCurrentWeek(user.id),
+    listTeamRecords(user.id),
+    countPicks(user.id),
+  ]);
+  const week = requestedWeek ?? currentWeek;
+  const games = week ? await listGames(user.id, week) : [];
+
+  // First visit: no games at all. Getting the schedule is the one thing to do.
+  if (weeks.length === 0) {
+    return (
+      <section aria-labelledby="start-heading">
+        <h2 id="start-heading">Start here</h2>
+        <div className="empty-state">
+          <p>No games yet. Pull this season&rsquo;s schedule to see this week&rsquo;s games.</p>
+          <PullScheduleButton />
+          <p>
+            Or <Link href="/games/new">add a game by hand</Link>.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  // Calculated from the list on every load; nothing here is stored.
+  const picked = games.filter((game) => game.pick).length;
+  const open = games.filter((game) => !game.pick && !game.isLocked).length;
+  const missed = games.length - picked - open;
+
+  // One question at a time. Brand new: start with the game people will be talking
+  // about. After that: the next open game, earliest kickoff first.
+  const isNew = totalPicks === 0;
+  const question = isNew
+    ? chooseFirstGame(games, records)
+    : (games.find((game) => !game.pick && !game.isLocked) ?? null);
+
+  return (
+    <>
+      {justPicked && (
+        <section aria-labelledby="just-heading" className="card" role="status">
+          <h2 id="just-heading">You picked the {pickedTeam(justPicked)}.</h2>
+          <p>
+            {totalPicks === 1
+              ? "That is your first pick, and now you have a team to root for. "
+              : "Saved. "}
+            <Link href={`/picks/${justPicked.id}/edit`}>Say how sure you are or add a note</Link>
+            {totalPicks === 1 && (
+              <>
+                , or <Link href="/tea">read today&rsquo;s tea</Link>
+              </>
+            )}
+            .
+          </p>
+        </section>
+      )}
+
+      {question && (
+        <section aria-labelledby="question-heading" className="question">
+          <p className="hint">
+            Week {week} · {formatKickoff(question.kickoff)}
+          </p>
+          <h2 id="question-heading">Who wins?</h2>
+          {isNew && (
+            <p>
+              New here? Start with this one. These two have the most wins between them of any
+              game still open this week, so it is the one people will be talking about.
+            </p>
+          )}
+          <form action={quickPick} className="team-buttons">
+            <input type="hidden" name="gameId" value={question.id} />
+            <input type="hidden" name="week" value={question.week} />
+            <button type="submit" name="picked" value="away" className="team-button">
+              <strong>{question.awayTeam}</strong>
+              {teamLine("Away", records.get(question.awayAbbr))}
+            </button>
+            <p className="at">at</p>
+            <button type="submit" name="picked" value="home" className="team-button">
+              <strong>{question.homeTeam}</strong>
+              {teamLine("Home", records.get(question.homeAbbr))}
+            </button>
+          </form>
+          <p className="hint">
+            Tap a team to pick it. You can change your mind until kickoff. Not sure? More wins is
+            usually the safer pick.
+          </p>
+        </section>
+      )}
+
+      {!question && open === 0 && picked > 0 && (
+        <section aria-labelledby="done-heading" className="card">
+          <h2 id="done-heading">You are set for week {week}</h2>
+          <p>
+            Every open game has your pick. <Link href="/tea">Read today&rsquo;s tea</Link> while
+            you wait for kickoff.
+          </p>
+        </section>
+      )}
+
+      <WeekNav weeks={weeks} current={week} basePath="/games" />
+
+      <section aria-labelledby="games-heading">
+        <h2 id="games-heading">Week {week}</h2>
+        {games.length === 0 ? (
+          <div className="empty-state">
+            <p>
+              No games in week {week} yet.{" "}
+              <Link href={`/games/manage?week=${week}`}>Update the schedule</Link> to add them.
+            </p>
+          </div>
+        ) : (
+          <>
+            <p className="progress">
+              You have picked {picked} of {games.length} games this week.{" "}
+              {open > 0 && `${open} still open. `}
+              {missed > 0 && `${missed} kicked off without a pick.`}
+            </p>
+            <ul className="card-list">
+              {games.map((game) => (
+                <GameCard key={game.id} game={game} records={records} />
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
+      <p>
+        <Link href={week ? `/games/manage?week=${week}` : "/games/manage"}>
+          Update or fix the schedule
+        </Link>
+      </p>
+    </>
+  );
+}
+
+/** The open game whose two teams have the most wins between them; earliest kickoff breaks a tie. */
+function chooseFirstGame(games: Game[], records: Map<string, TeamRecord>): Game | null {
+  const wins = (game: Game) =>
+    (records.get(game.awayAbbr)?.wins ?? 0) + (records.get(game.homeAbbr)?.wins ?? 0);
+  const open = games.filter((game) => !game.isLocked && !game.pick);
+  // games arrive sorted by kickoff, and sort() keeps that order for equal wins
+  return open.sort((a, b) => wins(b) - wins(a))[0] ?? null;
+}
+
+/** "Away · 9 wins, 4 losses", in words so nobody has to decode 9-4 to answer the question. */
+function teamLine(side: string, record: TeamRecord | undefined): string {
+  if (!record) return side;
+  const ties = record.ties > 0 ? `, ${record.ties} ${record.ties === 1 ? "tie" : "ties"}` : "";
+  return `${side} · ${record.wins} wins, ${record.losses} losses${ties}`;
+}
+
+function teamWithRecord(name: string, record: TeamRecord | undefined): string {
+  const text = formatTeamRecord(record);
+  return text ? `${name} (${text})` : name;
+}
+
+function GameCard({ game, records }: { game: Game; records: Map<string, TeamRecord> }) {
+  const pickedTeam = game.pick?.picked === "away" ? game.awayTeam : game.homeTeam;
+
+  let status: string;
+  if (game.winner === "tie") {
+    status =
+      game.awayScore !== null ? `Final: tie, ${game.awayScore}-${game.homeScore}` : "Final: tie";
+  } else if (game.winner) {
+    const awayWon = game.winner === "away";
+    const score =
+      game.awayScore !== null && game.homeScore !== null
+        ? ` ${awayWon ? game.awayScore : game.homeScore}-${awayWon ? game.homeScore : game.awayScore}`
+        : "";
+    status = `Final: ${awayWon ? game.awayTeam : game.homeTeam} won${score}`;
+  } else if (game.isLocked) status = "Kicked off. Waiting for the final result.";
+  else status = `Kicks off ${formatKickoff(game.kickoff)}`;
+
+  return (
+    <li className="card">
+      <h3>
+        {teamWithRecord(game.awayTeam, records.get(game.awayAbbr))} at{" "}
+        {teamWithRecord(game.homeTeam, records.get(game.homeAbbr))}
+      </h3>
+      <p>{status}</p>
+      <p>
+        {game.pick ? (
+          <>
+            Your pick: <Link href={`/picks/${game.pick.id}`}>{pickedTeam}</Link> (
+            {RESULT_LABELS[game.pick.result]})
+          </>
+        ) : game.isLocked ? (
+          "Locked. You did not pick this one."
+        ) : (
+          <Link href={`/picks/new?game=${game.id}`}>
+            Make a pick
+            <span className="visually-hidden">
+              {" "}
+              for {game.awayTeam} at {game.homeTeam}
+            </span>
+          </Link>
+        )}
+      </p>
+    </li>
+  );
+}

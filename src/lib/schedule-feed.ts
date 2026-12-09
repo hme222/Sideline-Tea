@@ -1,0 +1,123 @@
+import "server-only";
+import type { GameInput } from "@/data/games";
+import { MAX_WEEK } from "./params";
+
+// Pulls the NFL regular-season schedule and final results from API Ninjas.
+// Docs: https://api-ninjas.com/api/american-football
+// The free plan covers the current season and is for non-commercial use.
+
+const FEED_URL =
+  process.env.SPORTS_API_URL ?? "https://api.api-ninjas.com/v1/americanfootballgames";
+const PAGE_SIZE = 50; // fixed on the free plan
+const MAX_PAGES = 8; // a regular season is 272 games
+
+type FeedTeam = { team_id?: string; name?: string; abbreviation?: string };
+type FeedGame = {
+  game_id?: string;
+  week?: number | null;
+  start_time?: string;
+  status?: string;
+  home_team?: FeedTeam;
+  away_team?: FeedTeam;
+  winner?: string | null;
+  home_score?: number | string | null;
+  away_score?: number | string | null;
+};
+
+export class ScheduleFeedError extends Error {}
+
+export type FeedResult = GameInput & {
+  externalId: string;
+  awayScore: number | null;
+  homeScore: number | null;
+};
+
+/** A whole, non-negative score, or null (the free plan sends a text notice for live games). */
+function toScore(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
+}
+
+export async function fetchRegularSeason(): Promise<FeedResult[]> {
+  const apiKey = process.env.SPORTS_API_KEY;
+  if (!apiKey) {
+    throw new ScheduleFeedError(
+      "Add SPORTS_API_KEY to .env.local to pull the schedule. You can still add games by hand.",
+    );
+  }
+
+  const games: FeedResult[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const url = `${FEED_URL}?season_type=regular&offset=${page * PAGE_SIZE}`;
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        headers: { "X-Api-Key": apiKey },
+        cache: "no-store",
+        signal: AbortSignal.timeout(15000),
+      });
+    } catch {
+      throw new ScheduleFeedError("Could not reach the schedule service. Try again in a minute.");
+    }
+    if (response.status === 401 || response.status === 403) {
+      throw new ScheduleFeedError("The schedule service rejected SPORTS_API_KEY. Check the key.");
+    }
+    if (!response.ok) {
+      throw new ScheduleFeedError(
+        `The schedule service answered with an error (${response.status}). Try again later.`,
+      );
+    }
+
+    const pageOfGames = (await response.json()) as unknown;
+    if (!Array.isArray(pageOfGames)) {
+      throw new ScheduleFeedError("The schedule service sent something unexpected.");
+    }
+    for (const raw of pageOfGames as FeedGame[]) {
+      const game = toGameInput(raw);
+      if (game) games.push(game);
+    }
+    if (pageOfGames.length < PAGE_SIZE) break;
+  }
+  return games;
+}
+
+/** Turns one feed game into our shape, or null when it is unusable. */
+function toGameInput(raw: FeedGame): FeedResult | null {
+  const kickoff = raw.start_time ? new Date(raw.start_time) : null;
+  const week = raw.week;
+  if (
+    !raw.game_id ||
+    !kickoff ||
+    Number.isNaN(kickoff.getTime()) ||
+    typeof week !== "number" ||
+    week < 1 ||
+    week > MAX_WEEK ||
+    !raw.home_team?.name ||
+    !raw.home_team.abbreviation ||
+    !raw.away_team?.name ||
+    !raw.away_team.abbreviation ||
+    raw.home_team.abbreviation === raw.away_team.abbreviation ||
+    raw.status === "canceled"
+  ) {
+    return null;
+  }
+
+  let winner: GameInput["winner"] = null;
+  if (raw.status === "final") {
+    if (raw.winner && raw.winner === raw.home_team.team_id) winner = "home";
+    else if (raw.winner && raw.winner === raw.away_team.team_id) winner = "away";
+    else winner = "tie";
+  }
+
+  return {
+    externalId: raw.game_id,
+    week,
+    awayTeam: raw.away_team.name,
+    awayAbbr: raw.away_team.abbreviation,
+    homeTeam: raw.home_team.name,
+    homeAbbr: raw.home_team.abbreviation,
+    kickoff,
+    winner,
+    awayScore: winner ? toScore(raw.away_score) : null,
+    homeScore: winner ? toScore(raw.home_score) : null,
+  };
+}
