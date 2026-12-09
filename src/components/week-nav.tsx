@@ -4,10 +4,14 @@ import Link from "next/link";
 export function WeekNav({
   weeks,
   current,
+  thisWeek,
   basePath,
 }: {
   weeks: number[];
+  /** The week being shown. */
   current: number | null;
+  /** The week it is today, which gets a marker even when another week is being shown. */
+  thisWeek?: number | null;
   basePath: string;
 }) {
   if (weeks.length === 0) return null;
@@ -19,8 +23,12 @@ export function WeekNav({
             <Link
               href={`${basePath}?week=${week}`}
               aria-current={week === current ? "page" : undefined}
+              className={week === thisWeek ? "now" : undefined}
             >
               Week {week}
+              {week === thisWeek && (
+                <span className="visually-hidden"> (this week)</span>
+              )}
             </Link>
           </li>
         ))}

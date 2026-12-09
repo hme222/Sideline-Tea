@@ -18,12 +18,19 @@ import { countPicks, getPick, pickedTeam } from "@/data/picks";
 import { requireUser } from "@/lib/auth";
 import { first, isId, parseWeek, type SearchParams } from "@/lib/params";
 import { quickPick } from "../picks/actions";
-import { formatKickoff } from "@/lib/time";
+import { formatKickoff, formatToday } from "@/lib/time";
 import { PullScheduleButton } from "./pull-schedule-button";
+
+// Calls to outside services (the schedule, the news, Claude) can take a while. Give them a minute.
+export const maxDuration = 60;
 
 export const metadata: Metadata = { title: "Games" };
 
-export default function GamesPage({ searchParams }: { searchParams: SearchParams }) {
+export default function GamesPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   return (
     <>
       <h1>This week&rsquo;s games</h1>
@@ -61,7 +68,10 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
       <section aria-labelledby="start-heading">
         <h2 id="start-heading">Start here</h2>
         <div className="empty-state">
-          <p>No games yet. Pull this season&rsquo;s schedule to see this week&rsquo;s games.</p>
+          <p>
+            No games yet. Pull this season&rsquo;s schedule to see this
+            week&rsquo;s games.
+          </p>
           <PullScheduleButton />
           <p>
             Or <Link href="/games/new">add a game by hand</Link>.
@@ -85,14 +95,32 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
+      <p className="today">
+        <span className="eyebrow">Today</span>
+        <strong>{formatToday(new Date())}</strong>
+        {currentWeek && <span>Week {currentWeek} of the NFL season</span>}
+      </p>
+      {currentWeek && week !== currentWeek && (
+        <p>
+          You are looking at week {week}.{" "}
+          <Link href="/games">Go to this week (week {currentWeek})</Link>.
+        </p>
+      )}
+
       {justPicked && (
-        <section aria-labelledby="just-heading" className="card notice" role="status">
+        <section
+          aria-labelledby="just-heading"
+          className="card notice"
+          role="status"
+        >
           <h2 id="just-heading">You picked the {pickedTeam(justPicked)}.</h2>
           <p>
             {totalPicks === 1
               ? "That is your first pick, and now you have a team to root for. "
               : "Saved. "}
-            <Link href={`/picks/${justPicked.id}/edit`}>Say how sure you are or add a note</Link>
+            <Link href={`/picks/${justPicked.id}/edit`}>
+              Say how sure you are or add a note
+            </Link>
             {totalPicks === 1 && (
               <>
                 , or <Link href="/tea">read today&rsquo;s tea</Link>
@@ -132,8 +160,8 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
             </button>
           </form>
           <p className="hint">
-            Tap a team to pick it. You can change your mind until kickoff. Not sure? More wins is
-            usually the safer pick.
+            Tap a team to pick it. You can change your mind until kickoff. Not
+            sure? More wins is usually the safer pick.
           </p>
         </section>
       )}
@@ -142,27 +170,40 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
         <section aria-labelledby="done-heading" className="card">
           <h2 id="done-heading">You are set for week {week}</h2>
           <p>
-            Every open game has your pick. <Link href="/tea">Read today&rsquo;s tea</Link> while
-            you wait for kickoff.
+            Every open game has your pick.{" "}
+            <Link href="/tea">Read today&rsquo;s tea</Link> while you wait for
+            kickoff.
           </p>
         </section>
       )}
 
-      <WeekNav weeks={weeks} current={week} basePath="/games" />
+      <WeekNav
+        weeks={weeks}
+        current={week}
+        thisWeek={currentWeek}
+        basePath="/games"
+      />
 
       <section aria-labelledby="games-heading">
-        <h2 id="games-heading">Week {week}</h2>
+        <h2 id="games-heading">
+          Week {week}
+          {week === currentWeek && " · this week"}
+        </h2>
         {games.length === 0 ? (
           <div className="empty-state">
             <p>
               No games in week {week} yet.{" "}
-              <Link href={`/games/manage?week=${week}`}>Update the schedule</Link> to add them.
+              <Link href={`/games/manage?week=${week}`}>
+                Update the schedule
+              </Link>{" "}
+              to add them.
             </p>
           </div>
         ) : (
           <>
             <p className="progress">
-              You have picked {picked} of {games.length} games this week.{" "}
+              You have picked {picked} of {games.length} games{" "}
+              {week === currentWeek ? "this week" : `in week ${week}`}.{" "}
               {open > 0 && `${open} still open. `}
               {missed > 0 && `${missed} kicked off without a pick.`}
             </p>
@@ -185,9 +226,13 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
 }
 
 /** The open game whose two teams have the most wins between them; earliest kickoff breaks a tie. */
-function chooseFirstGame(games: Game[], records: Map<string, TeamRecord>): Game | null {
+function chooseFirstGame(
+  games: Game[],
+  records: Map<string, TeamRecord>,
+): Game | null {
   const wins = (game: Game) =>
-    (records.get(game.awayAbbr)?.wins ?? 0) + (records.get(game.homeAbbr)?.wins ?? 0);
+    (records.get(game.awayAbbr)?.wins ?? 0) +
+    (records.get(game.homeAbbr)?.wins ?? 0);
   const open = games.filter((game) => !game.isLocked && !game.pick);
   // games arrive sorted by kickoff, and sort() keeps that order for equal wins
   return open.sort((a, b) => wins(b) - wins(a))[0] ?? null;
@@ -195,13 +240,20 @@ function chooseFirstGame(games: Game[], records: Map<string, TeamRecord>): Game 
 
 /** True once either team has won a game, so "most wins" is a real comparison and not a guess. */
 function hasRecords(game: Game, records: Map<string, TeamRecord>): boolean {
-  return (records.get(game.awayAbbr)?.wins ?? 0) + (records.get(game.homeAbbr)?.wins ?? 0) > 0;
+  return (
+    (records.get(game.awayAbbr)?.wins ?? 0) +
+      (records.get(game.homeAbbr)?.wins ?? 0) >
+    0
+  );
 }
 
 /** "Away · 9 wins, 4 losses", in words so nobody has to decode 9-4 to answer the question. */
 function teamLine(side: string, record: TeamRecord | undefined): string {
   if (!record) return side;
-  const ties = record.ties > 0 ? `, ${record.ties} ${record.ties === 1 ? "tie" : "ties"}` : "";
+  const ties =
+    record.ties > 0
+      ? `, ${record.ties} ${record.ties === 1 ? "tie" : "ties"}`
+      : "";
   return `${side} · ${record.wins} wins, ${record.losses} losses${ties}`;
 }
 
@@ -210,13 +262,22 @@ function teamWithRecord(name: string, record: TeamRecord | undefined): string {
   return text ? `${name} (${text})` : name;
 }
 
-function GameCard({ game, records }: { game: Game; records: Map<string, TeamRecord> }) {
-  const pickedTeam = game.pick?.picked === "away" ? game.awayTeam : game.homeTeam;
+function GameCard({
+  game,
+  records,
+}: {
+  game: Game;
+  records: Map<string, TeamRecord>;
+}) {
+  const pickedTeam =
+    game.pick?.picked === "away" ? game.awayTeam : game.homeTeam;
 
   let status: string;
   if (game.winner === "tie") {
     status =
-      game.awayScore !== null ? `Final: tie, ${game.awayScore}-${game.homeScore}` : "Final: tie";
+      game.awayScore !== null
+        ? `Final: tie, ${game.awayScore}-${game.homeScore}`
+        : "Final: tie";
   } else if (game.winner) {
     const awayWon = game.winner === "away";
     const score =
@@ -224,7 +285,8 @@ function GameCard({ game, records }: { game: Game; records: Map<string, TeamReco
         ? ` ${awayWon ? game.awayScore : game.homeScore}-${awayWon ? game.homeScore : game.awayScore}`
         : "";
     status = `Final: ${awayWon ? game.awayTeam : game.homeTeam} won${score}`;
-  } else if (game.isLocked) status = "Kicked off. Waiting for the final result.";
+  } else if (game.isLocked)
+    status = "Kicked off. Waiting for the final result.";
   else status = `Kicks off ${formatKickoff(game.kickoff)}`;
 
   return (

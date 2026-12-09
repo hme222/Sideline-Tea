@@ -55,3 +55,15 @@ const kickoffFormatter = new Intl.DateTimeFormat("en-US", {
 export function formatKickoff(date: Date): string {
   return `${kickoffFormatter.format(date)} ET`;
 }
+
+const todayFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: EASTERN,
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+});
+
+/** "Wednesday, December 9", in Eastern time, the clock the NFL schedule runs on. */
+export function formatToday(date: Date): string {
+  return todayFormatter.format(date);
+}

@@ -105,11 +105,15 @@ export async function listWeeks(userId: string): Promise<number[]> {
   return rows.map((row) => row.week);
 }
 
-/** The week to show first: the earliest one with a game still to be played, else the latest. */
+/**
+ * The current NFL week, worked out from today's date and the schedule: the earliest week with
+ * a game that has not finished (still to kick off, or kicked off in the last six hours and
+ * waiting on a result). Once the season is over it is the last week. Calculated, never stored.
+ */
 export async function getCurrentWeek(userId: string): Promise<number | null> {
   const rows = await query<{ week: number | null }>(
     `SELECT COALESCE(
-       (SELECT MIN(week) FROM games WHERE user_id = $1 AND winner IS NULL AND kickoff > now()),
+       (SELECT MIN(week) FROM games WHERE user_id = $1 AND winner IS NULL AND kickoff > now() - interval '6 hours'),
        (SELECT MAX(week) FROM games WHERE user_id = $1)
      ) AS week`,
     [userId],

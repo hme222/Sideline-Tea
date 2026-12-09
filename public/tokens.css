@@ -39,6 +39,8 @@
   --grain-size:160px 160px;
   --focus-ring:3px solid var(--c-focus);
   --focus-offset:3px;
+  --brew-size:120px;
+  --brew-line:3px;
   --w-regular:400;
   --w-bold:700;
   --s-half:2px;

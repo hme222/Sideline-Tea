@@ -5,6 +5,9 @@ import { requireUser } from "@/lib/auth";
 import { NEWS_SOURCE } from "@/lib/news";
 import { TeaPanel } from "./tea-panel";
 
+// Calls to outside services (the schedule, the news, Claude) can take a while. Give them a minute.
+export const maxDuration = 60;
+
 export const metadata: Metadata = { title: "Today's tea" };
 
 export default function TeaPage() {

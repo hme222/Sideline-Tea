@@ -9,6 +9,9 @@ import { first, parseWeek, type SearchParams } from "@/lib/params";
 import { formatKickoff } from "@/lib/time";
 import { PullScheduleButton } from "../pull-schedule-button";
 
+// Calls to outside services (the schedule, the news, Claude) can take a while. Give them a minute.
+export const maxDuration = 60;
+
 export const metadata: Metadata = { title: "Schedule" };
 
 // Housekeeping for the schedule, kept off the main games page so picking stays simple.
@@ -49,7 +52,7 @@ async function ManageContent({ searchParams }: { searchParams: SearchParams }) {
       <p>
         <Link href={week ? `/games/new?week=${week}` : "/games/new"}>Add a game</Link>
       </p>
-      <WeekNav weeks={weeks} current={week} basePath="/games/manage" />
+      <WeekNav weeks={weeks} current={week} thisWeek={currentWeek} basePath="/games/manage" />
       {games.length === 0 ? (
         <div className="empty-state">
           <p>

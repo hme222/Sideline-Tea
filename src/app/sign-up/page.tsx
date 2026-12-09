@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SignUpForm } from "./sign-up-form";
 
+// Calls to outside services (the schedule, the news, Claude) can take a while. Give them a minute.
+export const maxDuration = 60;
+
 export const metadata: Metadata = { title: "Create account" };
 
 export default function SignUpPage() {
