@@ -57,7 +57,9 @@ function text(value: unknown, maxLength: number): string {
 
 export async function writeTea(headlines: Headline[], openPicks: string[]): Promise<TeaItem[]> {
   if (!process.env.ANTHROPIC_API_KEY) {
-    throw new TeaError("Add ANTHROPIC_API_KEY to .env.local to get today's tea.");
+    // The fix is for whoever runs the site, so the detail goes to the server log, not the page.
+    console.error("Today's tea is off: ANTHROPIC_API_KEY is not set (add it to .env.local or the host's settings).");
+    throw new TeaError("Today's tea is not set up yet. Check back soon.");
   }
 
   const newsBlock = headlines

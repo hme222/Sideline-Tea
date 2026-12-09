@@ -26,6 +26,8 @@ type FeedGame = {
 
 export class ScheduleFeedError extends Error {}
 
+const NOT_CONNECTED = "The schedule is not connected yet. You can still add games by hand.";
+
 export type FeedResult = GameInput & {
   externalId: string;
   awayScore: number | null;
@@ -40,9 +42,9 @@ function toScore(value: unknown): number | null {
 export async function fetchRegularSeason(): Promise<FeedResult[]> {
   const apiKey = process.env.SPORTS_API_KEY;
   if (!apiKey) {
-    throw new ScheduleFeedError(
-      "Add SPORTS_API_KEY to .env.local to pull the schedule. You can still add games by hand.",
-    );
+    // The fix is for whoever runs the site, so the detail goes to the server log, not the page.
+    console.error("Schedule pull is off: SPORTS_API_KEY is not set (add it to .env.local or the host's settings).");
+    throw new ScheduleFeedError(NOT_CONNECTED);
   }
 
   // The service sends nothing unless a season is named.
@@ -61,13 +63,17 @@ export async function fetchRegularSeason(): Promise<FeedResult[]> {
       throw new ScheduleFeedError("Could not reach the schedule service. Try again in a minute.");
     }
     if (response.status === 401 || response.status === 403) {
-      throw new ScheduleFeedError("The schedule service rejected SPORTS_API_KEY. Check the key.");
+      console.error(`Schedule pull failed: the service rejected SPORTS_API_KEY (${response.status}).`);
+      throw new ScheduleFeedError(NOT_CONNECTED);
     }
     if (!response.ok) {
-      // The service explains itself in the body (bad key, plan limit, bad parameter). Pass that on.
+      // The service explains itself in the body (bad key, plan limit, bad parameter).
       const reason = await readErrorReason(response);
+      console.error(`Schedule pull failed: ${response.status}${reason ? ` ${reason}` : ""}`);
+      // A wrong key comes back as a 400 with this reason, not as a 401.
+      if (/api key/i.test(reason)) throw new ScheduleFeedError(NOT_CONNECTED);
       throw new ScheduleFeedError(
-        `The schedule service answered with an error (${response.status})${reason ? `: ${reason}` : ""}. Try again later.`,
+        "The schedule service had a problem. Try again later, or add games by hand.",
       );
     }
 

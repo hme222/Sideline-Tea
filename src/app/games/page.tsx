@@ -113,8 +113,9 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
           </h2>
           {isNew && (
             <p>
-              New here? Start with this one. These two have the most wins between them of any
-              game still open this week, so it is the one people will be talking about.
+              {hasRecords(question, records)
+                ? "New here? Start with this one. These two have the most wins between them of any game still open this week, so it is the one people will be talking about."
+                : "New here? Start with this one. It is the next game to kick off."}
             </p>
           )}
           <form action={quickPick} className="team-buttons">
@@ -190,6 +191,11 @@ function chooseFirstGame(games: Game[], records: Map<string, TeamRecord>): Game 
   const open = games.filter((game) => !game.isLocked && !game.pick);
   // games arrive sorted by kickoff, and sort() keeps that order for equal wins
   return open.sort((a, b) => wins(b) - wins(a))[0] ?? null;
+}
+
+/** True once either team has won a game, so "most wins" is a real comparison and not a guess. */
+function hasRecords(game: Game, records: Map<string, TeamRecord>): boolean {
+  return (records.get(game.awayAbbr)?.wins ?? 0) + (records.get(game.homeAbbr)?.wins ?? 0) > 0;
 }
 
 /** "Away · 9 wins, 4 losses", in words so nobody has to decode 9-4 to answer the question. */
