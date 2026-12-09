@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sideline Tea design system</title>
+<link rel="stylesheet" href="/design-system/tokens-pixie-collage.css">
 <link rel="stylesheet" href="/design-system/tokens-collage-pop.css">
 <link rel="stylesheet" href="/design-system/tokens-morning-brief.css">
 <link rel="stylesheet" href="/design-system/tokens-pixie-dust.css">
@@ -13,14 +14,14 @@
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0}
 body{background:#fff}
-#specimen{overflow-x:clip;min-height:100vh;background-color:var(--c-bg);background-image:var(--grain),var(--pattern);background-size:160px 160px,var(--pattern-size);background-repeat:repeat;color:var(--c-text);font:var(--t-body);font-weight:var(--w-body);font-variation-settings:var(--variation,normal)}
+#specimen{overflow-x:clip;min-height:100vh;background-color:var(--c-bg);background-image:var(--grain),var(--pattern);background-size:160px 160px,var(--pattern-size);background-repeat:repeat,var(--pattern-repeat,repeat);background-attachment:scroll,var(--pattern-attachment,scroll);color:var(--c-text);font:var(--t-body);font-weight:var(--w-body);font-variation-settings:var(--variation,normal)}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px 80px}
 h1,h2,h3,p{margin:0;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="specimen" data-sys="pop" data-mode="light">
+<div id="specimen" data-sys="blend" data-mode="light">
 
 <style>
 .bar{position:sticky;top:0;z-index:5;background:var(--c-surface);border-bottom:var(--bw) solid var(--c-borderStrong)}
@@ -45,7 +46,8 @@ section{padding-top:var(--s-7)}
 <div class="bar"><div class="wrap">
   <strong><a href="/">Sideline Tea</a> design system</strong>
   <div class="seg" role="group" aria-label="Design system shown in full below"><span>Details for</span><div>
-    <button type="button" id="sys-pop" data-sys="pop" aria-pressed="true">Collage Pop</button>
+    <button type="button" id="sys-blend" data-sys="blend" aria-pressed="true">Pixie Collage</button>
+    <button type="button" id="sys-pop" data-sys="pop" aria-pressed="false">Collage Pop</button>
     <button type="button" id="sys-brief" data-sys="brief" aria-pressed="false">Morning Brief</button>
     <button type="button" id="sys-pixie" data-sys="pixie" aria-pressed="false">Pixie Dust</button>
   </div></div>
@@ -61,7 +63,7 @@ section{padding-top:var(--s-7)}
 .compare>p{color:var(--c-muted);max-width:70ch;margin:6px 0 20px}
 .cmp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px;align-items:stretch}
 .cmp{font-variation-settings:var(--variation,normal);min-width:0;display:flex;flex-direction:column;gap:var(--s-3);padding:20px 16px;border:var(--bw) solid var(--c-borderStrong);border-radius:var(--r-lg);background-color:var(--c-bg);background-image:var(--pattern);background-size:var(--pattern-size);color:var(--c-text);font:var(--t-body);font-weight:var(--w-body)}
-.cmp{background-image:var(--grain),var(--pattern);background-size:160px 160px,var(--pattern-size)}
+.cmp{background-image:var(--grain),var(--pattern);background-size:160px 160px,var(--pattern-size);background-repeat:repeat,var(--pattern-repeat,repeat);background-attachment:scroll,var(--pattern-attachment,scroll)}
 .cmp[data-current="true"]{outline:4px solid var(--c-focus);outline-offset:2px}
 .cmp-name{font:var(--t-h2);font-weight:var(--w-h2);padding-bottom:8px;border-bottom:var(--title-rule)}
 .cmp-head{font:var(--t-h1);font-weight:var(--w-h1)}
@@ -73,8 +75,8 @@ section{padding-top:var(--s-7)}
 .cmp .grow{flex:1}
 </style>
 <div class="compare" id="compare">
-  <p class="eyebrow">Three options. The app screens are not restyled yet.</p>
-  <h2>Three directions, side by side</h2>
+  <p class="eyebrow">The app screens are not restyled yet.</p>
+  <h2>Your combined system, and the three it came from</h2>
   <p>The same five pieces in each: a headline, a card, team buttons, badges and a button. Only the tokens differ, including how each one treats a photo. Photos by Dave Adamson and James Hoey on Unsplash. Use "Details" to see the full palette, contrast table and type scale for one.</p>
   <div class="cmp-grid" id="cmp-grid"></div>
 </div>
@@ -163,7 +165,7 @@ section{padding-top:var(--s-7)}
 <div class="intro">
   <p class="eyebrow" id="detail">Full details for one system</p>
   <div class="head-row"><h1 class="display">Be in on it by <span class="mark">Sunday.</span></h1><span class="stamp" data-stamp></span></div>
-  <p><strong id="sys-name">Collage Pop.</strong> <span id="sys-blurb">A scrapbook made by someone with great taste: cut paper, tape, sticker labels and thick outlines.</span></p>
+  <p><strong id="sys-name">Pixie Collage.</strong> <span id="sys-blurb"></span></p>
   <p class="small" id="sys-trend"></p>
   <div style="margin-top:var(--s-5)">
     <div class="stage" role="img" aria-label="Football photos in this system's style: players lined up before a play, seen from the stands">
@@ -390,7 +392,7 @@ a:focus-visible,a.is-focus{outline:3px solid var(--c-focus);outline-offset:3px;b
 </div>
 
 <script>
-const NAMES = {"pop":"Collage Pop","brief":"Morning Brief","pixie":"Pixie Dust"};
+const NAMES = {"blend":"Pixie Collage","pop":"Collage Pop","brief":"Morning Brief","pixie":"Pixie Dust"};
 const TOKEN_NAMES = ["bg","surface","sunken","text","muted","border","borderStrong","primary","onPrimary","primaryHover","accent","onAccent","accent2","onAccent2","success","warning","error","successBg","warningBg","errorBg","focus"];
 const PAIRS = [["text","bg",4.5,"Body text on the page"],["text","surface",4.5,"Body text on cards"],["text","sunken",4.5,"Body text on sunken areas"],["muted","bg",4.5,"Secondary text on the page"],["muted","surface",4.5,"Secondary text on cards"],["muted","sunken",4.5,"Secondary text on sunken areas"],["primary","bg",4.5,"Links on the page"],["primary","surface",4.5,"Links on cards"],["onPrimary","primary",4.5,"Primary button label"],["onPrimary","primaryHover",4.5,"Primary button label, hover"],["onAccent","accent",4.5,"Text on the highlight color"],["onAccent2","accent2",4.5,"Text on the second accent"],["success","bg",4.5,"Success text on the page"],["success","surface",4.5,"Success text on cards"],["success","successBg",4.5,"Success badge"],["warning","bg",4.5,"Warning text on the page"],["warning","surface",4.5,"Warning text on cards"],["warning","warningBg",4.5,"Warning badge"],["error","bg",4.5,"Error text on the page"],["error","surface",4.5,"Error text on cards"],["error","errorBg",4.5,"Error badge"],["borderStrong","bg",3,"Input and button outlines"],["borderStrong","surface",3,"Input outlines on cards"],["focus","bg",3,"Focus outline on the page"],["focus","surface",3,"Focus outline on cards"]];
 function lum(hex){const n=parseInt(hex.slice(1),16);return [n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}).reduce((a,v,i)=>a+v*[0.2126,0.7152,0.0722][i],0)}
@@ -407,6 +409,7 @@ function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math
     successBg: "Success badge fill", warningBg: "Warning badge fill", errorBg: "Error badge fill", focus: "Keyboard focus outline"
   };
   var META = {
+    blend: { photo: "/design-system/img/scrimmage.jpg", stamp: "In your stars", trend: "Your combination of the three", blurb: "Pixie Dust's colors, storybook headlines, moon-and-stars sky and gold seal, with Collage Pop's cut-out photos and Morning Brief's clean body text.", shape: "Round corners, pill buttons, an iridescent edge on cards, white-edged photo cut-outs with tape and a polaroid, a soft blurred sky with no seams" },
     pop: { photo: "/design-system/img/scrimmage.jpg", stamp: "No betting", trend: "Your brief: girly pop collage, matched to the board you sent", blurb: "A scrapbook page: cut-out photos with white edges, torn paper, tape, a polaroid, handwriting and doodles on newsprint. Sky blue, blush pink and butter yellow against warm ink.", shape: "Paper cards with soft shadows and tape, a label-maker tag, handwritten headlines, torn-paper highlight" },
     brief: { photo: "/design-system/img/fan.jpg", stamp: "Wed · Dec 9", trend: "Your brief: a smart morning sports newsletter", blurb: "The newsletter you read before work: a serif headline, white space, thin rules and one highlighter stroke. Calm, so the writing carries the personality.", shape: "Hairlines, small corners, soft shadows" },
     pixie: { photo: "/design-system/img/fan.jpg", stamp: "In your stars", trend: "Pinterest 2027: Pixiedusted, with a horoscope turn", blurb: "Your horoscope, but for football. Moons, stars and a constellation drift behind a garden palette by day and an indigo night sky with gold after dark. The highlight shimmers slowly, like a mood ring.", shape: "Round corners, pill buttons, an iridescent edge on cards, a glowing moon-shaped photo, a gold seal, stars and a crescent in the background" }

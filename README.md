@@ -41,9 +41,9 @@ These are the rules the app holds itself to. Use them to explain design choices 
 
 ## Design system
 
-`/design-system` shows the three options side by side, in light and dark, with palette, contrast ratios, type scale, spacing, shape tokens and components in every state.
+`/design-system` shows the combined system and the three options it came from, side by side, in light and dark, with palette, contrast ratios, type scale, spacing, shape tokens and components in every state.
 
-- Each option has its own tokens file in `public/design-system/`: `tokens-collage-pop.css`, `tokens-morning-brief.css` and `tokens-pixie-dust.css`. Fonts are declared in the same file and shipped in `public/design-system/fonts/`.
+- The combined system, Pixie Collage, is `tokens-pixie-collage.css`: Pixie Dust's colors, headlines and sky, Morning Brief's body font, and Collage Pop's photo cut-outs. The three it came from each keep their own file: `tokens-collage-pop.css`, `tokens-morning-brief.css` and `tokens-pixie-dust.css`. All are in `public/design-system/`. Fonts are declared in the same file and shipped in `public/design-system/fonts/`.
 - The components on that page are shared. Switching the tokens restyles everything with no component changes.
 - The app's own screens are still layout-only. Rebuilding them on the chosen tokens file is the next phase.
 - Photos by Dave Adamson and James Hoey on Unsplash, cropped and treated. Fonts are open-licensed (SIL Open Font License): Shantell Sans, Instrument Sans, Instrument Serif, Geist, Fraunces and Figtree.
@@ -52,7 +52,7 @@ These are the rules the app holds itself to. Use them to explain design choices 
 
 | Later | What |
 |---|---|
-| Next (v1) | Choose two of the three design systems, then rebuild every app screen on the chosen tokens file. |
+| Next (v1) | Rebuild every app screen on the Pixie Collage tokens file. |
 | v2 candidates | Playoff games through the Super Bowl (the one football event non-fans attend, so the best moment to win new users) |
 | v2 candidates | A share card for the group chat; asking "whose team is on at your place?" so the tea can lead with it |
 | v2 candidates | A dashboard of her own record (for example how often "certain" picks are right), CSV export, search, activity history |

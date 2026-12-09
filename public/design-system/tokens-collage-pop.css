@@ -8,6 +8,16 @@
 
 /* Type, spacing, shape, and how this system treats cards, labels and photos */
 [data-sys="pop"] {
+  --flourish:"";
+  --mark-size:auto;
+  --mark-anim:none;
+  --picked-bg:var(--c-accent);
+  --pattern-repeat:repeat;
+  --pattern-attachment:scroll;
+  --mark-clip:none;
+  --main-border-image:none;
+  --cut:none;
+  --variation:normal;
   --font-display:"Shantell Sans","Chalkboard SE","Comic Sans MS",system-ui,sans-serif;
   --font-body:"Instrument Sans",system-ui,sans-serif;
   --variation:"BNCE" 14,"INFM" 60,"SPAC" 0;

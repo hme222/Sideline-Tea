@@ -9,6 +9,16 @@
 
 /* Type, spacing, shape, and how this system treats cards, labels and photos */
 [data-sys="brief"] {
+  --flourish:"";
+  --mark-size:auto;
+  --mark-anim:none;
+  --picked-bg:var(--c-accent);
+  --pattern-repeat:repeat;
+  --pattern-attachment:scroll;
+  --mark-clip:none;
+  --main-border-image:none;
+  --cut:none;
+  --variation:normal;
   --font-display:"Instrument Serif",Georgia,"Times New Roman",serif;
   --font-body:"Geist",system-ui,sans-serif;
   --variation:normal;
