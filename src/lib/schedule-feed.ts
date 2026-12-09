@@ -45,9 +45,11 @@ export async function fetchRegularSeason(): Promise<FeedResult[]> {
     );
   }
 
+  // The service sends nothing unless a season is named.
+  const season = currentSeason(new Date());
   const games: FeedResult[] = [];
   for (let page = 0; page < MAX_PAGES; page++) {
-    const url = `${FEED_URL}?season_type=regular&offset=${page * PAGE_SIZE}`;
+    const url = `${FEED_URL}?season=${season}&season_type=regular&offset=${page * PAGE_SIZE}`;
     let response: Response;
     try {
       response = await fetch(url, {
@@ -62,8 +64,10 @@ export async function fetchRegularSeason(): Promise<FeedResult[]> {
       throw new ScheduleFeedError("The schedule service rejected SPORTS_API_KEY. Check the key.");
     }
     if (!response.ok) {
+      // The service explains itself in the body (bad key, plan limit, bad parameter). Pass that on.
+      const reason = await readErrorReason(response);
       throw new ScheduleFeedError(
-        `The schedule service answered with an error (${response.status}). Try again later.`,
+        `The schedule service answered with an error (${response.status})${reason ? `: ${reason}` : ""}. Try again later.`,
       );
     }
 
@@ -78,6 +82,25 @@ export async function fetchRegularSeason(): Promise<FeedResult[]> {
     if (pageOfGames.length < PAGE_SIZE) break;
   }
   return games;
+}
+
+/** The NFL season a date belongs to. A season is named for the year it starts in and runs
+ *  into the next February, so January and February belong to the year before. */
+export function currentSeason(now: Date): number {
+  const year = now.getUTCFullYear();
+  return now.getUTCMonth() < 2 ? year - 1 : year;
+}
+
+/** The service's own short explanation of an error, if it sent one. Never includes our key. */
+async function readErrorReason(response: Response): Promise<string> {
+  try {
+    const text = (await response.text()).trim();
+    const parsed = JSON.parse(text) as { error?: unknown; message?: unknown };
+    const reason = typeof parsed.error === "string" ? parsed.error : parsed.message;
+    return typeof reason === "string" ? reason.slice(0, 160).replace(/\.$/, "") : "";
+  } catch {
+    return "";
+  }
 }
 
 /** Turns one feed game into our shape, or null when it is unusable. */
