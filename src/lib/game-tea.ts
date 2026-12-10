@@ -56,7 +56,7 @@ function describe(team: TeamForm): string {
 }
 
 /** The headlines that mention either team, by its nickname ("Bills") or its place ("Buffalo"). */
-export function headlinesAbout(
+function headlinesAbout(
   headlines: Headline[],
   teamNames: string[],
 ): Headline[] {

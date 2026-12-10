@@ -9,7 +9,7 @@ function escape(text: string): string {
 }
 
 /** The words that mean this team in a headline. Empty when the abbreviation is not a team. */
-export function teamNames(abbr: string | null): string[] {
+function teamNames(abbr: string | null): string[] {
   const team = abbr ? findTeam(abbr) : null;
   if (!team) return [];
   const nickname = team.name.split(" ").slice(-1)[0];

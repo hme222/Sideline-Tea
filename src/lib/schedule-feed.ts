@@ -106,7 +106,7 @@ export async function fetchRegularSeason(): Promise<FeedResult[]> {
 
 /** The NFL season a date belongs to. A season is named for the year it starts in and runs
  *  into the next February, so January and February belong to the year before. */
-export function currentSeason(now: Date): number {
+function currentSeason(now: Date): number {
   const year = now.getUTCFullYear();
   return now.getUTCMonth() < 2 ? year - 1 : year;
 }

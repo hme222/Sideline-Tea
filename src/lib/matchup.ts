@@ -15,7 +15,7 @@ export type PlayedGame = {
   homeScore: number | null;
 };
 
-export type PastResult = {
+type PastResult = {
   outcome: "Won" | "Lost" | "Tied";
   /** "27-20", her team's score first, or "" when the schedule has no score. */
   score: string;
