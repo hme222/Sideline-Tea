@@ -1,6 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import type { Headline } from "./news";
+import { parseTeaItems } from "./tea-parse";
 
 // "Today's tea": Claude rewrites real headlines for someone new to football,
 // in a gossip-column voice, and says what each one means for her picks.
@@ -51,6 +52,10 @@ Hard rules:
 Reply with JSON only, no code fences, in exactly this shape:
 {"items":[{"n":1,"serious":false,"headline":"","whatHappened":"","betweenTheLines":"","yourPick":""}]}`;
 
+// Room for every headline plus a line about each of her picks. A reply that still runs
+// over is cut off, and the items that finished are kept (see tea-parse.ts).
+const MAX_REPLY_TOKENS = 4000;
+
 function text(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
@@ -74,11 +79,12 @@ export async function writeTea(
     openPicks.length > 0 ? openPicks.join("\n") : "(no open picks this week)";
 
   let reply: string;
+  let stopReason: string | null;
   try {
     const client = new Anthropic();
     const message = await client.messages.create({
       model: MODEL,
-      max_tokens: 2000,
+      max_tokens: MAX_REPLY_TOKENS,
       system: SYSTEM_PROMPT,
       messages: [
         {
@@ -90,6 +96,7 @@ export async function writeTea(
     reply = message.content
       .map((block) => (block.type === "text" ? block.text : ""))
       .join("");
+    stopReason = message.stop_reason;
   } catch (error) {
     console.error(
       "Claude request failed:",
@@ -100,21 +107,22 @@ export async function writeTea(
     );
   }
 
-  let parsed: unknown;
-  try {
-    // Be forgiving if the reply is wrapped in code fences or extra words.
-    parsed = JSON.parse(
-      reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1),
+  // A long reply can be cut off at the length limit. Whatever items finished are still used.
+  const rawItems = parseTeaItems(reply);
+  if (rawItems.length === 0) {
+    console.error(
+      `The tea reply had no readable items (stopped: ${stopReason}, ${reply.length} characters).`,
     );
-  } catch {
     throw new TeaError("The tea came back garbled. Try again.");
   }
+  if (stopReason === "max_tokens") {
+    console.error(
+      `The tea reply was cut off at the length limit; kept ${rawItems.length} items.`,
+    );
+  }
 
-  const rawItems = (parsed as { items?: unknown })?.items;
   const items: TeaItem[] = [];
-  for (const raw of Array.isArray(rawItems)
-    ? (rawItems as Record<string, unknown>[])
-    : []) {
+  for (const raw of rawItems) {
     const source = headlines[Number(raw.n) - 1];
     const headline = text(raw.headline, 140);
     const whatHappened = text(raw.whatHappened, 500);
