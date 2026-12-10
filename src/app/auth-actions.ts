@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { saveGamesFromFeed } from "@/data/games";
 import { createUser, findUserWithPasswordByEmail } from "@/data/users";
 import { type FormState, readText } from "@/lib/form-state";
+import { isTeamAbbr } from "@/lib/team-match";
 import { fetchRegularSeason } from "@/lib/schedule-feed";
 import { endSession, startSession } from "@/lib/session";
 
@@ -17,8 +18,11 @@ export async function signUp(
   const displayName = readText(formData, "displayName");
   const email = readText(formData, "email");
   const password = String(formData.get("password") ?? "");
+  const team = readText(formData, "team");
 
   const errors: Record<string, string> = {};
+  if (team !== "" && !isTeamAbbr(team))
+    errors.team = "Choose a team from the list.";
   if (!displayName) errors.displayName = "Enter the name you want to go by.";
   else if (displayName.length > 40)
     errors.displayName = "Keep your name to 40 characters or fewer.";
@@ -31,12 +35,13 @@ export async function signUp(
     errors.password = "Use 72 characters or fewer.";
 
   // Never send the password back to the browser.
-  const values = { displayName, email };
+  const values = { displayName, email, team };
   if (Object.keys(errors).length > 0) return { errors, values };
 
   const user = await createUser({
     email,
     displayName,
+    favoriteTeam: team === "" ? null : team,
     passwordHash: await bcrypt.hash(password, 12),
   });
   if (!user) {

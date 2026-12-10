@@ -95,6 +95,18 @@ async function SeasonContent() {
         </li>
         <li className="card">
           <h2>
+            <Link
+              href={
+                recapWeek ? `/season/share?week=${recapWeek}` : "/season/share"
+              }
+            >
+              Share your week
+            </Link>
+          </h2>
+          <p>A card with your record and your best call, for the group chat.</p>
+        </li>
+        <li className="card">
+          <h2>
             <Link href="/picks">All my picks</Link>
           </h2>
           <p>

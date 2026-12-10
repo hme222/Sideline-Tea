@@ -84,3 +84,25 @@ const momentFormatter = new Intl.DateTimeFormat("en-US", {
 export function formatMoment(date: Date): string {
   return `${momentFormatter.format(date)} ET`;
 }
+
+/**
+ * How long until a moment, in the words she would say: "2 days, 3 hours", "3 hours, 12 minutes",
+ * "12 minutes". Returns null once the moment has passed.
+ */
+export function formatCountdown(from: Date, to: Date): string | null {
+  const minutes = Math.floor((to.getTime() - from.getTime()) / 60000);
+  if (minutes <= 0) return null;
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+  const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  if (days > 0)
+    return hours > 0
+      ? `${unit(days, "day")}, ${unit(hours, "hour")}`
+      : unit(days, "day");
+  if (hours > 0)
+    return mins > 0
+      ? `${unit(hours, "hour")}, ${unit(mins, "minute")}`
+      : unit(hours, "hour");
+  return unit(mins, "minute");
+}

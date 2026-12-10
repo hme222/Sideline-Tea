@@ -124,6 +124,26 @@ export async function getCurrentWeek(userId: string): Promise<number | null> {
   return rows[0]?.week ?? null;
 }
 
+/**
+ * The next game to kick off in a week, with how many of the week's games have not started.
+ * Null when every game in the week has kicked off or has a result. Calculated, never stored.
+ */
+export async function getNextKickoff(
+  userId: string,
+  week: number,
+): Promise<{ kickoff: Date; gamesToCome: number } | null> {
+  const rows = await query<{ kickoff: Date | null; games_to_come: number }>(
+    `SELECT MIN(kickoff) AS kickoff, COUNT(*)::int AS games_to_come
+     FROM games
+     WHERE user_id = $1 AND week = $2 AND winner IS NULL AND kickoff > now()`,
+    [userId, week],
+  );
+  const row = rows[0];
+  return row?.kickoff
+    ? { kickoff: row.kickoff, gamesToCome: row.games_to_come }
+    : null;
+}
+
 export type TeamRecord = { wins: number; losses: number; ties: number };
 
 /**

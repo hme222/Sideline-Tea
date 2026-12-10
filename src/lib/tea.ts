@@ -1,8 +1,10 @@
 import "server-only";
 import { askClaude } from "./claude";
 import type { Headline } from "./news";
+import { findTeam } from "./nfl-teams";
 import { toStoryKind, type StoryKind } from "./story-kinds";
 import { parseTeaItems } from "./tea-parse";
+import { mentionsTeam } from "./team-match";
 
 // "Today's tea": Claude rewrites real headlines for someone new to football,
 // in a gossip-column voice, and says what each one means for her picks.
@@ -16,6 +18,8 @@ export type TeaItem = {
   kind: StoryKind;
   /** True for stories about violence, abuse, arrests, deaths or serious injuries. */
   serious: boolean;
+  /** True when the original headline names the team that is on at her place. */
+  aboutYourTeam: boolean;
   sourceTitle: string;
   sourceLink: string;
 };
@@ -24,7 +28,7 @@ export class TeaError extends Error {}
 
 const SYSTEM_PROMPT = `You write "Today's tea", a short NFL news brief for a smart reader who is new to football. Your voice is a witty gossip columnist: warm, dry, a little dramatic about the football, never mean.
 
-You are given numbered news items (a headline and a one-line summary from a sports news feed) and the reader's open picks for this week.
+You are given numbered news items (a headline and a one-line summary from a sports news feed), the reader's open picks for this week, and sometimes the team that is on at her place (she watches it with someone; do not assume she is a fan of it).
 
 For each news item write:
 - "headline": your own punchy headline, at most 12 words.
@@ -32,6 +36,7 @@ For each news item write:
 - "betweenTheLines": one or two sentences on what this means for the games: who it helps, who it hurts, what to watch on Sunday. This is your read as a columnist, so phrase it as a read.
 - "yourPick": if the item involves a team in one of the reader's picks, one sentence on what it means for that pick. Otherwise an empty string.
 
+- If an item is about the team that is on at her place, write it so she could say one real thing about it the next time that team's game is on. Do not guess how she feels about the team.
 - "serious": true or false (see "Serious stories").
 - "kind": the one word that best fits the story: "injury" (a player hurt or returning), "moves" (signed, released, traded, benched, promoted), "coach" (coaches and front offices), "game" (a result, a preview, how a team is playing), "money" (contracts, sales, business), "talk" (quotes, feuds, reactions), or "other".
 
@@ -65,6 +70,7 @@ function text(value: unknown, maxLength: number): string {
 export async function writeTea(
   headlines: Headline[],
   openPicks: string[],
+  favoriteTeam: string | null = null,
 ): Promise<TeaItem[]> {
   if (!process.env.ANTHROPIC_API_KEY) {
     // The fix is for whoever runs the site, so the detail goes to the server log, not the page.
@@ -80,12 +86,17 @@ export async function writeTea(
   const picksBlock =
     openPicks.length > 0 ? openPicks.join("\n") : "(no open picks this week)";
 
+  const teamName = favoriteTeam ? (findTeam(favoriteTeam)?.name ?? null) : null;
+  const teamBlock = teamName
+    ? `\n\nThe team that is on at her place: ${teamName}`
+    : "";
+
   let reply: string;
   let stopReason: string | null;
   try {
     const answer = await askClaude({
       system: SYSTEM_PROMPT,
-      user: `News items:\n${newsBlock}\n\nThe reader's open picks:\n${picksBlock}`,
+      user: `News items:\n${newsBlock}\n\nThe reader's open picks:\n${picksBlock}${teamBlock}`,
       maxTokens: MAX_REPLY_TOKENS,
     });
     reply = answer.text;
@@ -128,6 +139,11 @@ export async function writeTea(
       // A serious story is never turned into advice about a pick, whatever the reply says.
       yourPick: serious ? "" : text(raw.yourPick, 300),
       serious,
+      // Worked out from the feed's own words, not from what Claude wrote.
+      aboutYourTeam: mentionsTeam(
+        `${source.title} ${source.summary}`,
+        favoriteTeam,
+      ),
       kind: toStoryKind(raw.kind),
       sourceTitle: source.title,
       sourceLink: source.link,
@@ -135,5 +151,8 @@ export async function writeTea(
   }
   if (items.length === 0)
     throw new TeaError("The tea came back empty. Try again.");
-  return items;
+  // Her team's stories first. The sort keeps the feed's order within each group.
+  return [...items].sort(
+    (a, b) => Number(b.aboutYourTeam) - Number(a.aboutYourTeam),
+  );
 }

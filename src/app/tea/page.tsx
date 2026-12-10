@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { NEWS_SOURCE } from "@/lib/news";
 import { TeaPanel } from "./tea-panel";
+import { TeamForm } from "./team-form";
 
 // Calls to outside services (the schedule, the news, Claude) can take a while. Give them a minute.
 export const maxDuration = 60;
@@ -34,6 +35,11 @@ export default function TeaPage() {
 }
 
 async function TeaContent() {
-  await requireUser();
-  return <TeaPanel sourceName={NEWS_SOURCE} />;
+  const user = await requireUser();
+  return (
+    <>
+      <TeamForm current={user.favoriteTeam} />
+      <TeaPanel sourceName={NEWS_SOURCE} />
+    </>
+  );
 }

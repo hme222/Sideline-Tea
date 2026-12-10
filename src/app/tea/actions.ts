@@ -24,7 +24,10 @@ export async function pourTea(): Promise<TeaState> {
         return `${game.awayTeam} at ${game.homeTeam}: she picked ${picked}`;
       });
 
-    return { items: await writeTea(headlines, openPicks), message: "" };
+    return {
+      items: await writeTea(headlines, openPicks, user.favoriteTeam),
+      message: "",
+    };
   } catch (error) {
     if (error instanceof NewsFeedError || error instanceof TeaError) {
       return { items: [], message: error.message };

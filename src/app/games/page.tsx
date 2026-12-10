@@ -9,6 +9,7 @@ import { formatTeamRecord } from "@/components/team-record";
 import { WeekNav } from "@/components/week-nav";
 import {
   getCurrentWeek,
+  getNextKickoff,
   listGames,
   listTeamRecords,
   listWeeks,
@@ -20,7 +21,8 @@ import { listRecapWeeks } from "@/data/recap";
 import { requireUser } from "@/lib/auth";
 import { first, isId, parseWeek, type SearchParams } from "@/lib/params";
 import { quickPick } from "../picks/actions";
-import { formatKickoff, formatToday } from "@/lib/time";
+import { formatCountdown, formatKickoff, formatToday } from "@/lib/time";
+import { findTeam } from "@/lib/nfl-teams";
 import { PullScheduleButton } from "./pull-schedule-button";
 
 // Calls to outside services (the schedule, the news, Claude) can take a while. Give them a minute.
@@ -68,6 +70,10 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
   const recapRecord = recapWeek ? await getRecord(user.id, recapWeek) : null;
   const week = requestedWeek ?? currentWeek;
   const games = week ? await listGames(user.id, week) : [];
+  const nextKickoff = week ? await getNextKickoff(user.id, week) : null;
+  const countdown = nextKickoff
+    ? formatCountdown(new Date(), nextKickoff.kickoff)
+    : null;
 
   // First visit: no games at all. Getting the schedule is the one thing to do.
   if (weeks.length === 0) {
@@ -107,6 +113,19 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
         <strong>{formatToday(new Date())}</strong>
         {currentWeek && <span>Week {currentWeek} of the NFL season</span>}
       </p>
+      {countdown && nextKickoff && week && (
+        <p className="reminder">
+          First kickoff of week {week} in <strong>{countdown}</strong> (
+          {formatKickoff(nextKickoff.kickoff)}).{" "}
+          <a href={`/games/reminder?week=${week}`}>
+            Add it to my calendar
+            <span className="visually-hidden">
+              {" "}
+              (downloads a calendar file)
+            </span>
+          </a>
+        </p>
+      )}
       {currentWeek && week !== currentWeek && (
         <p>
           You are looking at week {week}.{" "}
@@ -230,7 +249,12 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
             </p>
             <ul className="card-list">
               {games.map((game) => (
-                <GameCard key={game.id} game={game} records={records} />
+                <GameCard
+                  key={game.id}
+                  game={game}
+                  records={records}
+                  favoriteTeam={user.favoriteTeam}
+                />
               ))}
             </ul>
           </>
@@ -288,10 +312,16 @@ function teamWithRecord(name: string, record: TeamRecord | undefined): string {
 function GameCard({
   game,
   records,
+  favoriteTeam,
 }: {
   game: Game;
   records: Map<string, TeamRecord>;
+  favoriteTeam: string | null;
 }) {
+  // Her team, when it is one of the two playing. Worked out here from the team she chose.
+  const hasYourTeam =
+    favoriteTeam !== null &&
+    (game.awayAbbr === favoriteTeam || game.homeAbbr === favoriteTeam);
   const pickedTeam =
     game.pick?.picked === "away" ? game.awayTeam : game.homeTeam;
 
@@ -319,6 +349,13 @@ function GameCard({
         {teamWithRecord(game.homeTeam, records.get(game.homeAbbr))}
       </h3>
       <p className="hint">{status}</p>
+      {hasYourTeam && (
+        <p>
+          <span className="badge ok">
+            {findTeam(favoriteTeam)?.name ?? "Your team"} is on
+          </span>
+        </p>
+      )}
       <p>
         {game.pick ? (
           <>

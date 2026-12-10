@@ -303,3 +303,14 @@ table.data tbody tr:last-child>*{border-bottom:0}
 .photo-band{display:flex;flex-direction:column;gap:var(--s-1);margin-inline:0}
 .photo-band img{display:block;width:100%;height:var(--control-lg);object-fit:cover;border-radius:var(--r-md);filter:var(--cut,none)}
 .photo-band .credit{font:var(--t-caption);font-weight:var(--w-caption);text-align:right}
+
+/* ---------- Share card ---------- */
+.share-card{margin:0;width:100%;max-width:calc(var(--s-8)*6);aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;gap:var(--s-3);padding:var(--s-6);border-radius:var(--r-lg);background:var(--picked-bg,var(--c-accent));color:var(--c-onAccent);box-shadow:var(--sh-3)}
+.share-card>*{margin:0;max-width:none}
+.share-card .eyebrow{color:var(--c-onAccent)}
+.share-name{font:var(--t-h3);font-weight:var(--w-h3)}
+.share-record{font:var(--t-display);font-weight:var(--w-display)}
+.share-line{font:var(--t-h3);font-weight:var(--w-h3)}
+.share-note{font:var(--t-small);font-weight:var(--w-small)}
+.share-foot{font:var(--t-caption);font-weight:var(--w-caption);letter-spacing:var(--caption-track);text-transform:var(--caption-case)}
+.share-record::after{content:none}

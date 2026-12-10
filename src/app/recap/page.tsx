@@ -178,6 +178,7 @@ async function RecapContent({ searchParams }: { searchParams: SearchParams }) {
         <Link href={`/picks?week=${week}`}>
           See every pick from week {week}
         </Link>
+        <Link href={`/season/share?week=${week}`}>Make a card to share</Link>
         <Link href="/stats">See your season stats</Link>
       </p>
     </>

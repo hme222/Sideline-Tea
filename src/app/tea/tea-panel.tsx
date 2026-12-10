@@ -52,6 +52,11 @@ export function TeaPanel({ sourceName }: { sourceName: string }) {
                 ) : (
                   <StoryIcon kind={item.kind} />
                 )}
+                {item.aboutYourTeam && (
+                  <p>
+                    <span className="badge ok">Your team</span>
+                  </p>
+                )}
                 <h3>{item.headline}</h3>
                 <p>
                   <strong>What happened:</strong> {item.whatHappened}

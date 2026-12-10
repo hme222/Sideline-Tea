@@ -87,6 +87,47 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 | 12 | If the news feed is down, the tea is still written from the facts | Pass |
 | 13 | The briefing sits on the 'Who wins?' card when there is a game left to pick | Pass |
 
+## Whose team is on at your place? (own idea)
+
+| # | Case | Result |
+|---|---|---|
+| 1 | The tea page asks 'Whose team is on at your place?' with all 32 teams plus 'No team yet' | Pass |
+| 2 | Saving a team says so and stores it for this account only | Pass |
+| 3 | With the Bears chosen, the Bears story comes first and carries a 'Your team' badge | Pass |
+| 4 | A team no story is about gets no badge, and the stories stay in the feed's order (no false matches on 'New York') | Pass |
+| 5 | A team that is not one of the 32 is rejected with a clear message and nothing is saved | Pass |
+| 6 | This week's games mark the ones her team is in, and only those | Pass |
+| 7 | Choosing 'No team yet' clears it | Pass |
+| 8 | The team chosen at sign-up is saved, and it is not another user's team | Pass |
+
+## Share card (own idea)
+
+| # | Case | Result |
+|---|---|---|
+| 1 | Reached from My season with the keyboard alone | Pass |
+| 2 | The card's record matches a manual count of that week's picks | Pass |
+| 3 | The line on the card is the same line as on the recap page | Pass |
+| 4 | The week lives in the URL: another week shows its own record | Pass |
+| 5 | A week that does not exist or is not a number falls back to the latest card | Pass |
+| 6 | Reached from the recap page with the keyboard alone, on the same week | Pass |
+| 7 | 'Copy this line' copies the line plus the app's name | Pass |
+| 8 | Without a share sheet in the browser there is no dead 'Share' button | Pass |
+| 9 | With a share sheet, the button hands it the line and says it worked | Pass |
+| 10 | No sideways scrolling at 390px, and the card fits the screen | Pass |
+| 11 | A new account sees 'No card yet' and none of another user's weeks | Pass |
+
+## Kickoff reminder as a calendar file (own idea)
+
+| # | Case | Result |
+|---|---|---|
+| 1 | The games page counts down to the week's first kickoff, matching the time in the database | Pass |
+| 2 | 'Add it to my calendar' downloads a .ics file with the week in its name, with the keyboard alone | Pass |
+| 3 | The file is a calendar file: right type, CRLF lines, and an alert an hour before | Pass |
+| 4 | A calendar library reads the file, and the start time is the week's first kickoff to the second | Pass |
+| 5 | Signed out gets 401, a bad week 400, and a week with no kickoff still to come 404 with a plain message | Pass |
+| 6 | The event id is stable for the user and week, so adding it twice updates one event | Pass |
+| 7 | A week with no kickoff left shows no reminder line | Pass |
+
 ## Navigation by moment
 
 | # | Case | Result |
@@ -94,7 +135,7 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 | 1 | The main navigation has three sections: This week, The tea, My season | Pass |
 | 2 | 'My season' stays marked on picks, stats, recap and history | Pass |
 | 3 | My season shows the same record and pick count as a manual count | Pass |
-| 4 | My season links to the recap, all picks, stats and history | Pass |
+| 4 | My season links to the recap, the share card, all picks, stats and history | Pass |
 | 5 | This week leads with the latest recap once one is ready | Pass |
 | 6 | The photo credit is no longer in the footer of every page | Pass |
 
@@ -143,8 +184,8 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 
 ## Totals
 
-- v2 cases: 77 of 77 passed.
-- v1 still works: the 64 earlier end-to-end checks (sign-up, picks, games, filters, schedule pull, tea, data isolation) were rerun after v2 and all pass.
+- v2 cases: 103 of 103 passed.
+- v1 still works: the 66 earlier end-to-end checks (sign-up, picks, games, filters, schedule pull, tea, data isolation) were rerun after v2 and all pass.
 - The reader for Claude's tea reply was checked separately with 7 cases (clean, wrapped in code fences, cut off part-way, not JSON, one bad item): all pass.
 
 ## Found and fixed while testing
@@ -162,3 +203,5 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 - A real phone (only phone-sized browser windows).
 - Screen readers (labels and roles are checked, but nothing was listened to).
 - The set-password script's hidden typing in a real terminal (tested with piped input only).
+- The share sheet on a real phone (tested with a stand-in that records what it is given). The share card is a screen to screenshot, not an image file.
+- The calendar file in a real calendar app (it was read by a calendar library and its start time checked against the database to the second). An email reminder is not built.

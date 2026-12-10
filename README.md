@@ -11,11 +11,17 @@ Working name. Change it in `src/lib/terms.ts`.
 - **Sell what she gains:** a pick, an opinion, and one thing to say out loud on Sunday.
 - **Never sell the gap:** it is not "football for girls who know nothing". Women are close to half of NFL fans; this is for the ones who are around football and have been sitting it out.
 - **Proof points:** no betting or odds, no homework, private by default.
-- **How to tell it is working:** a first pick in the first session, a return visit in week two, and (once sharing exists) shares per tea.
+- **How to tell it is working:** a first pick in the first session, a return visit in week two, and shares of the weekly card.
 
 ## Who it is for
 
-**Fill this in with a real person.** Working assumption: a woman in her twenties or thirties who is around football socially (a partner, an office, a group chat, a Sunday watch party) and sits it out. She is smart and new to football, and wants to join the conversation without studying for it.
+Meet **Maya**, a persona (a composite built from the brief, not an interview). She is 29 and works in marketing. Her partner watches every Sunday, her office runs a pick'em pool, and her group chat goes quiet while the game is on. She is smart, and she is tired of nodding along. She does not want a fantasy football draft, a roster to manage or a glossary to study. She wants to say one confident thing about the games before kickoff and one on Monday.
+
+**Her problem:** football talk assumes a vocabulary she was never taught, and the apps built to explain it are made for people who already love it.
+
+**What the app does for her:** one question a game ("Who wins?"), plain-language facts before she picks, real headlines rewritten without jargon, a Monday recap with a line she can send, and a card for the group chat.
+
+*To replace Maya with a real person, interview someone like her, and keep her name out of the repo unless she says it is fine.*
 
 ## What it does
 
@@ -37,6 +43,9 @@ Working name. Change it in `src/lib/terms.ts`.
 - **Weekly recap (own idea):** for any week with results: your record, "Called it" (the pick to brag about), "So sure" (confident picks that lost), "The one you skipped", and one line to say on Monday with a copy button. All worked out from your picks; no AI writes it. Linked from Games, My picks and My stats.
 - **Before you pick (own idea):** on the "Who wins?" card and the pick form, each game shows both teams' records, latest three results, home and road records and any earlier meeting, counted from the schedule. A button asks Claude for a short read on that one game, from those facts and any of today's headlines about either team. It is told to use nothing else and never to say who will win.
 - **Story drawings:** each tea story carries a small original drawing for its kind (injury, roster move, coaching, on the field, money, talk). Serious stories get none. No photos of real players are used anywhere.
+- **Whose team is on at your place? (own idea):** an optional question at sign-up, changeable any time on The tea page. Stories whose original headline names that team come first with a "Your team" badge, and her team's games are marked on the games page. The match reads the feed's own words (full name, nickname, or a city only one team plays in); nothing is guessed.
+- **Share card (own idea):** a card with your week's record, your line and your best call, for the group chat. Reached from My season and from the recap. Opens the phone's share sheet where there is one, and always offers a copy button. Take a screenshot to send it as a picture; it is not a downloadable image file.
+- **Kickoff reminder (own idea):** the games page counts down to the week's first kickoff and offers "Add it to my calendar", a calendar file (.ics) with an alert an hour before. It works with any calendar app and needs no email service. An email reminder would need a mail service account and a verified sending domain, and is not built.
 - **Three sections, by moment:** This week (decide), The tea (catch up), My season (look back: recap, picks, stats, history).
 - **Clear outcomes:** every save, change and removal says whether it worked. Removing a pick or a game asks for confirmation first.
 
@@ -87,7 +96,7 @@ Known limits: the activity history covers picks, not edits to the schedule. Regu
 3. Create the tables: `npm run db:setup`
 4. Start the app: `npm run dev`, then open http://localhost:3000
 
-Run `npm run db:setup` again after pulling new code. It is safe to repeat and adds any new tables (v2 added `activity`).
+Run `npm run db:setup` again after pulling new code. It is safe to repeat and adds any new tables (v2 added `activity`; the team question added `users.favorite_team`).
 
 ### Locked out
 
