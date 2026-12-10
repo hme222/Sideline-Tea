@@ -36,6 +36,7 @@ Working name. Change it in `src/lib/terms.ts`.
 - **Today and the current week:** the games page shows today's date and which NFL week it is, worked out from the schedule.
 - **Weekly recap (own idea):** for any week with results: your record, "Called it" (the pick to brag about), "So sure" (confident picks that lost), "The one you skipped", and one line to say on Monday with a copy button. All worked out from your picks; no AI writes it. Linked from Games, My picks and My stats.
 - **Before you pick (own idea):** on the "Who wins?" card and the pick form, each game shows both teams' records, latest three results, home and road records and any earlier meeting, counted from the schedule. A button asks Claude for a short read on that one game, from those facts and any of today's headlines about either team. It is told to use nothing else and never to say who will win.
+- **Story drawings:** each tea story carries a small original drawing for its kind (injury, roster move, coaching, on the field, money, talk). Serious stories get none. No photos of real players are used anywhere.
 - **Three sections, by moment:** This week (decide), The tea (catch up), My season (look back: recap, picks, stats, history).
 - **Clear outcomes:** every save, change and removal says whether it worked. Removing a pick or a game asks for confirmation first.
 

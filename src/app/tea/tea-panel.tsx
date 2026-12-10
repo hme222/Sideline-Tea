@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Brewing } from "@/components/brewing";
+import { StoryIcon } from "@/components/story-icon";
 import { pourTea, type TeaState } from "./actions";
 
 const INITIAL: TeaState = { items: [], message: "" };
@@ -45,8 +46,11 @@ export function TeaPanel({ sourceName }: { sourceName: string }) {
           <ul className="card-list">
             {state.items.map((item) => (
               <li key={item.sourceLink} className="card tea-item">
-                {item.serious && (
+                {/* A serious story gets no drawing: it is not the place for decoration. */}
+                {item.serious ? (
                   <p className="hint">A serious one. No jokes here.</p>
+                ) : (
+                  <StoryIcon kind={item.kind} />
                 )}
                 <h3>{item.headline}</h3>
                 <p>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhotoBand } from "@/components/photo-band";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
@@ -76,6 +77,8 @@ async function SeasonContent() {
           <p className="hint">{pending} still to play</p>
         </div>
       </dl>
+
+      <PhotoBand photo="laces" />
 
       <ul className="card-list season-links">
         <li className="card">

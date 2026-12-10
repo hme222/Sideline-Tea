@@ -1,5 +1,5 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
+import { askClaude } from "./claude";
 import { recordText, type MatchupFacts, type TeamForm } from "./matchup";
 import type { Headline } from "./news";
 import { TeaError } from "./tea";
@@ -7,8 +7,6 @@ import { TeaError } from "./tea";
 // "The tea on this game": Claude reads the facts for one game, plus any of today's
 // headlines about either team, and says in a few sentences what they add up to.
 // It is told to use nothing else, and never to say who will win.
-
-const MODEL = process.env.ANTHROPIC_MODEL ?? "claude-haiku-5-5";
 
 export type GameTea = {
   /** What the facts add up to. */
@@ -104,21 +102,12 @@ export async function writeGameTea(
 
   let reply: string;
   try {
-    const client = new Anthropic();
-    const message = await client.messages.create({
-      model: MODEL,
-      max_tokens: 700,
+    const answer = await askClaude({
       system: SYSTEM_PROMPT,
-      messages: [
-        {
-          role: "user",
-          content: `Facts:\n${describe(facts.away)}\n${describe(facts.home)}\n${earlier ?? "They have not played each other yet this season."}\n\nNews items:\n${newsBlock}`,
-        },
-      ],
+      user: `Facts:\n${describe(facts.away)}\n${describe(facts.home)}\n${earlier ?? "They have not played each other yet this season."}\n\nNews items:\n${newsBlock}`,
+      maxTokens: 1500,
     });
-    reply = message.content
-      .map((block) => (block.type === "text" ? block.text : ""))
-      .join("");
+    reply = answer.text;
   } catch (error) {
     console.error(
       "Claude request failed:",

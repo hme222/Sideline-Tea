@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhotoBand } from "@/components/photo-band";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CopyLine } from "@/components/copy-line";
@@ -83,6 +84,8 @@ async function RecapContent({ searchParams }: { searchParams: SearchParams }) {
           {recap.pending > 0 && `${recap.pending} still to play.`}
         </p>
       </section>
+
+      <PhotoBand photo="crowd" />
 
       <section aria-labelledby="line-heading">
         <h2 id="line-heading">Say this on Monday</h2>

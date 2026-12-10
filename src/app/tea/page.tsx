@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhotoBand } from "@/components/photo-band";
 import { Loading } from "@/components/loading";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
@@ -14,6 +15,7 @@ export default function TeaPage() {
   return (
     <>
       <h1>Today&rsquo;s tea</h1>
+      <PhotoBand photo="field" />
       <p>
         Real NFL headlines, rewritten for people who did not grow up watching
         football: what happened, what it means, and whether it touches one of

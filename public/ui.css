@@ -289,3 +289,17 @@ table.data tbody tr:last-child>*{border-bottom:0}
 .season-links h2{font:var(--t-h3);font-weight:var(--w-h3)}
 .collage-figure{display:flex;flex-direction:column;gap:var(--s-2);margin:0}
 .collage-figure .credit{text-align:center;font:var(--t-caption);font-weight:var(--w-caption)}
+
+/* ---------- Story drawings and photo strips ---------- */
+.story-kind{display:flex;align-items:center;gap:var(--s-2)}
+.story-kind svg{width:var(--tap);height:var(--tap);flex:none;overflow:visible}
+.story-kind .fill-a{fill:var(--c-accent);stroke:var(--c-text);stroke-width:var(--icon-line);stroke-linejoin:round}
+.story-kind .fill-b{fill:var(--c-accent2);stroke:var(--c-text);stroke-width:var(--icon-line);stroke-linejoin:round}
+.story-kind .fill-c{fill:var(--c-warningBg);stroke:var(--c-text);stroke-width:var(--icon-line);stroke-linejoin:round}
+.story-kind .line{fill:none;stroke:var(--c-text);stroke-width:var(--icon-line);stroke-linecap:round;stroke-linejoin:round}
+.story-kind .line.thin{stroke-width:var(--icon-line-thin)}
+.story-kind .dot{fill:var(--c-text)}
+.story-kind .star{fill:var(--c-warning)}
+.photo-band{display:flex;flex-direction:column;gap:var(--s-1);margin-inline:0}
+.photo-band img{display:block;width:100%;height:var(--control-lg);object-fit:cover;border-radius:var(--r-md);filter:var(--cut,none)}
+.photo-band .credit{font:var(--t-caption);font-weight:var(--w-caption);text-align:right}

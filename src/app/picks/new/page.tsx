@@ -11,6 +11,9 @@ import { first, isId, type SearchParams } from "@/lib/params";
 import { formatKickoff } from "@/lib/time";
 import { PickForm } from "../pick-form";
 
+// The tea on a game calls the news feed and Claude, which can take a while. Give it a minute.
+export const maxDuration = 60;
+
 export const metadata: Metadata = { title: "Make a pick" };
 
 export default function NewPickPage({

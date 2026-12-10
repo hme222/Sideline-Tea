@@ -82,8 +82,10 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 | 7 | Claude is sent only this game's facts, and is told never to name a winner or mention betting | Pass |
 | 8 | With no headline about either team, no 'In the news' line is shown, whatever the reply says | Pass |
 | 9 | With a headline about one of the teams, the news line appears with a link to the source | Pass |
-| 10 | If the news feed is down, the tea is still written from the facts | Pass |
-| 11 | The briefing sits on the 'Who wins?' card when there is a game left to pick | Pass |
+| 10 | Claude is asked not to think first, so a short reply is not cut off before it starts | Pass |
+| 11 | If the model refuses that setting, the request is sent again with room to think, and still works | Pass |
+| 12 | If the news feed is down, the tea is still written from the facts | Pass |
+| 13 | The briefing sits on the 'Who wins?' card when there is a game left to pick | Pass |
 
 ## Navigation by moment
 
@@ -141,7 +143,7 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 
 ## Totals
 
-- v2 cases: 75 of 75 passed.
+- v2 cases: 77 of 77 passed.
 - v1 still works: the 64 earlier end-to-end checks (sign-up, picks, games, filters, schedule pull, tea, data isolation) were rerun after v2 and all pass.
 - The reader for Claude's tea reply was checked separately with 7 cases (clean, wrapped in code fences, cut off part-way, not JSON, one bad item): all pass.
 
@@ -149,7 +151,7 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 
 - **Null character in search crashed the page.** Typing or pasting a null character into the search box (`/picks?q=%00`) caused a database error and the error page. Search text and form text now have control characters removed before they reach the database. Covered by the "Bad input" case above.
 - **The live schedule service returned nothing without a season.** Found on the first real pull; the request now names the current season.
-- **The tea failed on the live site with a full week of picks.** The reply ran past its length limit and could not be read. The limit is higher, and a reply that is cut off now still shows every item that finished.
+- **The tea failed on the live site ("came back garbled").** The current Claude model thinks before it answers, and that thinking counts against the reply's length limit, so the reply was cut off before it started. Thinking is now switched off for these short jobs, with a fallback if a model refuses that; the limit is higher; and a reply that is cut off still shows every item that finished.
 - **The recap said "never looked back" about a pick made as a coin flip.** The wording now follows the confidence she gave at the time.
 - **"1 losses."** Team records now say "1 win" and "1 loss".
 
