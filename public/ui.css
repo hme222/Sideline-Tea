@@ -266,3 +266,26 @@ table.data tbody tr:last-child>*{border-bottom:0}
 .copy-line blockquote{padding:var(--s-4) var(--s-5);border-radius:var(--r-md);background:var(--c-accent);color:var(--c-onAccent);font:var(--t-h3);font-weight:var(--w-h3);max-width:var(--measure)}
 .copy-line blockquote::before{content:"\201C"}
 .copy-line blockquote::after{content:"\201D"}
+
+/* ---------- Before you pick: the facts and the tea for one game ---------- */
+.briefing{display:flex;flex-direction:column;gap:var(--s-3);padding-top:var(--s-4);border-top:var(--bw) dashed var(--c-borderStrong)}
+.briefing>*{margin:0}
+.card>.briefing:only-child{padding-top:0;border-top:0}
+.briefing h3{font:var(--t-h3);font-weight:var(--w-h3)}
+.briefing-teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--stat-min),1fr));gap:var(--s-3)}
+.briefing-team{display:flex;flex-direction:column;gap:var(--s-1);padding:var(--s-3);border-radius:var(--r-sm);background:var(--c-sunken)}
+.briefing-team>*{margin:0}
+.briefing-team h4{font:var(--t-body);font-weight:var(--w-bold)}
+.briefing-team ul{display:flex;flex-direction:column;gap:var(--s-1);padding:0;list-style:none;font:var(--t-small);font-weight:var(--w-regular);font-variant-numeric:tabular-nums}
+.briefing-notes{display:flex;flex-direction:column;gap:var(--s-1);padding-left:var(--s-5);font:var(--t-small);font-weight:var(--w-regular)}
+.game-tea{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-3)}
+.game-tea>div{width:100%}
+.tea-read{display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-4);border-radius:var(--r-md);background:var(--c-accent2);color:var(--c-onAccent2)}
+.tea-read>*{margin:0}
+.tea-read .eyebrow,.tea-read .hint{color:inherit}
+.tea-read a{color:inherit}
+
+/* ---------- My season, and the photo credit ---------- */
+.season-links h2{font:var(--t-h3);font-weight:var(--w-h3)}
+.collage-figure{display:flex;flex-direction:column;gap:var(--s-2);margin:0}
+.collage-figure .credit{text-align:center;font:var(--t-caption);font-weight:var(--w-caption)}

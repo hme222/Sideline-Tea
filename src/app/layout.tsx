@@ -30,7 +30,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="site-footer">
           {/* A plain link on purpose: the style guide is a static page, not an app route. */}
           <a href="/design-system">Design system</a>
-          <span>Photos by Dave Adamson and James Hoey on Unsplash.</span>
         </footer>
       </body>
     </html>

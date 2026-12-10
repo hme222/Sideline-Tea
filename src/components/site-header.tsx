@@ -37,10 +37,15 @@ async function HeaderLinks() {
   return (
     <>
       <nav aria-label="Main" className="main-nav">
-        <NavLink href="/games">Games</NavLink>
-        <NavLink href="/picks">My picks</NavLink>
-        <NavLink href="/stats">My stats</NavLink>
-        <NavLink href="/tea">Today&rsquo;s tea</NavLink>
+        {/* Three sections, by the moment she is in: deciding, catching up, looking back. */}
+        <NavLink href="/games">This week</NavLink>
+        <NavLink href="/tea">The tea</NavLink>
+        <NavLink
+          href="/season"
+          alsoFor={["/picks", "/stats", "/recap", "/history"]}
+        >
+          My season
+        </NavLink>
       </nav>
       <div className="account">
         <span>Hi, {user.displayName}</span>

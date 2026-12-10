@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Briefing } from "@/components/briefing";
 import { Loading } from "@/components/loading";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -52,6 +53,9 @@ async function EditPickContent({ params }: { params: Params }) {
         {pick.awayTeam} at {pick.homeTeam} · Week {pick.week} ·{" "}
         {formatKickoff(pick.kickoff)}
       </p>
+      <div className="card">
+        <Briefing userId={user.id} game={{ ...pick, id: pick.gameId }} />
+      </div>
       <section>
         <PickForm
           gameId={pick.gameId}

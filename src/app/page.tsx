@@ -35,7 +35,12 @@ export default function HomePage() {
             Already have one? <Link href="/sign-in">Sign in</Link>
           </p>
         </div>
-        <Collage />
+        <figure className="collage-figure">
+          <Collage />
+          <figcaption className="credit">
+            Photos by Dave Adamson and James Hoey on Unsplash.
+          </figcaption>
+        </figure>
       </div>
 
       <ol className="tiles" aria-label="How it works">

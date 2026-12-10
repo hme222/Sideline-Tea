@@ -3,9 +3,9 @@ import { Loading } from "@/components/loading";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { Briefing } from "@/components/briefing";
 import { Explain } from "@/components/explain";
-import { formatTeamRecord } from "@/components/team-record";
-import { getGame, listTeamRecords } from "@/data/games";
+import { getGame } from "@/data/games";
 import { requireUser } from "@/lib/auth";
 import { first, isId, type SearchParams } from "@/lib/params";
 import { formatKickoff } from "@/lib/time";
@@ -55,24 +55,17 @@ async function NewPickContent({
     );
   }
 
-  const records = await listTeamRecords(user.id);
-  const awayRecord = formatTeamRecord(records.get(game.awayAbbr));
-  const homeRecord = formatTeamRecord(records.get(game.homeAbbr));
-
   return (
     <>
       <p>
         {game.awayTeam} at {game.homeTeam} · Week {game.week} ·{" "}
         {formatKickoff(game.kickoff)}
       </p>
-      {(awayRecord || homeRecord) && (
-        <p>
-          So far this season: {game.awayTeam} {awayRecord || "no games yet"},{" "}
-          {game.homeTeam} {homeRecord || "no games yet"}.
-        </p>
-      )}
       <Explain term="teamRecord" />
       <Explain term="confidence" />
+      <div className="card">
+        <Briefing userId={user.id} game={game} />
+      </div>
       <section>
         <PickForm
           gameId={game.id}

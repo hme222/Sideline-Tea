@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Briefing } from "@/components/briefing";
 import { Explain } from "@/components/explain";
 import { Loading } from "@/components/loading";
 import { ResultBadge } from "@/components/result-badge";
@@ -14,7 +15,7 @@ import {
   type Game,
   type TeamRecord,
 } from "@/data/games";
-import { countPicks, getPick, pickedTeam } from "@/data/picks";
+import { countPicks, getPick, getRecord, pickedTeam } from "@/data/picks";
 import { listRecapWeeks } from "@/data/recap";
 import { requireUser } from "@/lib/auth";
 import { first, isId, parseWeek, type SearchParams } from "@/lib/params";
@@ -62,6 +63,9 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
       countPicks(user.id),
       listRecapWeeks(user.id),
     ]);
+  // The latest finished week of hers, shown at the top until the next one replaces it.
+  const recapWeek = recapWeeks[0] ?? null;
+  const recapRecord = recapWeek ? await getRecord(user.id, recapWeek) : null;
   const week = requestedWeek ?? currentWeek;
   const games = week ? await listGames(user.id, week) : [];
 
@@ -108,6 +112,20 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
           You are looking at week {week}.{" "}
           <Link href="/games">Go to this week (week {currentWeek})</Link>.
         </p>
+      )}
+
+      {recapWeek && recapRecord && week === currentWeek && !justPicked && (
+        <section aria-labelledby="recap-heading" className="card notice">
+          <h2 id="recap-heading">Your week {recapWeek} recap is ready</h2>
+          <p>
+            You went {recapRecord.right}-{recapRecord.wrong}
+            {recapRecord.ties > 0 && `-${recapRecord.ties}`}.{" "}
+            <Link href={`/recap?week=${recapWeek}`}>
+              See how it went, and what to say about it
+            </Link>
+            .
+          </p>
+        </section>
       )}
 
       {justPicked && (
@@ -163,9 +181,9 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
             </button>
           </form>
           <p className="hint">
-            Tap a team to pick it. You can change your mind until kickoff. Not
-            sure? More wins is usually the safer pick.
+            Tap a team to pick it. You can change your mind until kickoff.
           </p>
+          <Briefing userId={user.id} game={question} />
         </section>
       )}
 
@@ -178,14 +196,6 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
             kickoff.
           </p>
         </section>
-      )}
-
-      {recapWeeks[0] && (
-        <p className="row">
-          <Link href={`/recap?week=${recapWeeks[0]}`}>
-            Your week {recapWeeks[0]} recap is ready
-          </Link>
-        </p>
       )}
 
       <WeekNav
@@ -265,7 +275,9 @@ function teamLine(side: string, record: TeamRecord | undefined): string {
     record.ties > 0
       ? `, ${record.ties} ${record.ties === 1 ? "tie" : "ties"}`
       : "";
-  return `${side} · ${record.wins} wins, ${record.losses} losses${ties}`;
+  const wins = `${record.wins} ${record.wins === 1 ? "win" : "wins"}`;
+  const losses = `${record.losses} ${record.losses === 1 ? "loss" : "losses"}`;
+  return `${side} · ${wins}, ${losses}${ties}`;
 }
 
 function teamWithRecord(name: string, record: TeamRecord | undefined): string {

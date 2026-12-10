@@ -1,6 +1,6 @@
 # Test results for v2
 
-These cases were run on 10 December 2026 with an automated browser (Playwright driving Chrome) against a local copy of the app and a local Postgres database, signed in as the seeded demo account (53 picks). They have not been repeated on the live site.
+These cases were run on 10 December 2026 with an automated browser (Playwright driving Chrome) against a local copy of the app and a local Postgres database, signed in as the seeded demo account (53 picks). Claude and the news feed were stand-ins that return fixed text, so these cases check what the app sends and shows, not what Claude writes. They have not been repeated on the live site.
 
 "Counted" and "manual count" mean the number on the page was compared with a separate count made directly in the database.
 
@@ -16,7 +16,7 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 | 6 | Most-picked team and home/away counts match manual counts | Pass |
 | 7 | Current streak matches a count back from the latest result | Pass |
 | 8 | Numbers use live data: 'Picks made' goes up by one after a new pick | Pass |
-| 9 | Reached from the main navigation, with the keyboard alone | Pass |
+| 9 | Reached from the main navigation (My season, then My stats) with the keyboard alone | Pass |
 | 10 | A new account with no picks sees an empty state, not zeros | Pass |
 
 ## Search and sorting
@@ -69,6 +69,33 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 | 9 | Reached from the Games page with the keyboard alone | Pass |
 | 10 | A new account sees "No recap yet" and none of another user's weeks | Pass |
 
+## Before you pick: facts and the tea on one game (own idea)
+
+| # | Case | Result |
+|---|---|---|
+| 1 | Each team's record on the briefing matches a manual count (4 games checked) | Pass |
+| 2 | The latest three results per team match the schedule: outcome, score and opponent | Pass |
+| 3 | A winning or losing streak is mentioned exactly when there is one of two or more | Pass |
+| 4 | The home and road records in the notes match a manual count | Pass |
+| 5 | An earlier meeting is mentioned exactly when the two teams have already played | Pass |
+| 6 | 'Get the tea on this game' works with the keyboard and shows the read | Pass |
+| 7 | Claude is sent only this game's facts, and is told never to name a winner or mention betting | Pass |
+| 8 | With no headline about either team, no 'In the news' line is shown, whatever the reply says | Pass |
+| 9 | With a headline about one of the teams, the news line appears with a link to the source | Pass |
+| 10 | If the news feed is down, the tea is still written from the facts | Pass |
+| 11 | The briefing sits on the 'Who wins?' card when there is a game left to pick | Pass |
+
+## Navigation by moment
+
+| # | Case | Result |
+|---|---|---|
+| 1 | The main navigation has three sections: This week, The tea, My season | Pass |
+| 2 | 'My season' stays marked on picks, stats, recap and history | Pass |
+| 3 | My season shows the same record and pick count as a manual count | Pass |
+| 4 | My season links to the recap, all picks, stats and history | Pass |
+| 5 | This week leads with the latest recap once one is ready | Pass |
+| 6 | The photo credit is no longer in the footer of every page | Pass |
+
 ## Messages
 
 | # | Case | Result |
@@ -114,18 +141,22 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 
 ## Totals
 
-- v2 cases: 58 of 58 passed.
+- v2 cases: 75 of 75 passed.
 - v1 still works: the 64 earlier end-to-end checks (sign-up, picks, games, filters, schedule pull, tea, data isolation) were rerun after v2 and all pass.
+- The reader for Claude's tea reply was checked separately with 7 cases (clean, wrapped in code fences, cut off part-way, not JSON, one bad item): all pass.
 
 ## Found and fixed while testing
 
 - **Null character in search crashed the page.** Typing or pasting a null character into the search box (`/picks?q=%00`) caused a database error and the error page. Search text and form text now have control characters removed before they reach the database. Covered by the "Bad input" case above.
 - **The live schedule service returned nothing without a season.** Found on the first real pull; the request now names the current season.
+- **The tea failed on the live site with a full week of picks.** The reply ran past its length limit and could not be read. The limit is higher, and a reply that is cut off now still shows every item that finished.
 - **The recap said "never looked back" about a pick made as a coin flip.** The wording now follows the confidence she gave at the time.
+- **"1 losses."** Team records now say "1 win" and "1 loss".
 
 ## Not covered
 
 - The live site on Vercel.
+- What Claude actually writes for the tea on one game, including whether it keeps to the facts it is given.
 - A real phone (only phone-sized browser windows).
 - Screen readers (labels and roles are checked, but nothing was listened to).
 - The set-password script's hidden typing in a real terminal (tested with piped input only).
