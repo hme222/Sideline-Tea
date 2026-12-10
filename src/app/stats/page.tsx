@@ -193,6 +193,7 @@ async function StatsContent() {
       <p className="row">
         <Link href="/picks">See all your picks</Link>
         <Link href="/history">See your activity history</Link>
+        <Link href="/recap">See your weekly recap</Link>
       </p>
     </>
   );

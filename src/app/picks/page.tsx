@@ -95,6 +95,7 @@ async function PicksContent({ searchParams }: { searchParams: SearchParams }) {
         <p className="row">
           <Link href="/stats">See all your stats</Link>
           <Link href="/history">See your activity history</Link>
+          <Link href="/recap">See your weekly recap</Link>
         </p>
       </section>
 

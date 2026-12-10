@@ -15,6 +15,7 @@ import {
   type TeamRecord,
 } from "@/data/games";
 import { countPicks, getPick, pickedTeam } from "@/data/picks";
+import { listRecapWeeks } from "@/data/recap";
 import { requireUser } from "@/lib/auth";
 import { first, isId, parseWeek, type SearchParams } from "@/lib/params";
 import { quickPick } from "../picks/actions";
@@ -53,12 +54,14 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
   // Set by a one-tap pick, so the page can confirm what she just chose.
   const justId = first(params.just);
   const justPicked = isId(justId) ? await getPick(user.id, justId) : null;
-  const [weeks, currentWeek, records, totalPicks] = await Promise.all([
-    listWeeks(user.id),
-    getCurrentWeek(user.id),
-    listTeamRecords(user.id),
-    countPicks(user.id),
-  ]);
+  const [weeks, currentWeek, records, totalPicks, recapWeeks] =
+    await Promise.all([
+      listWeeks(user.id),
+      getCurrentWeek(user.id),
+      listTeamRecords(user.id),
+      countPicks(user.id),
+      listRecapWeeks(user.id),
+    ]);
   const week = requestedWeek ?? currentWeek;
   const games = week ? await listGames(user.id, week) : [];
 
@@ -175,6 +178,14 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
             kickoff.
           </p>
         </section>
+      )}
+
+      {recapWeeks[0] && (
+        <p className="row">
+          <Link href={`/recap?week=${recapWeeks[0]}`}>
+            Your week {recapWeeks[0]} recap is ready
+          </Link>
+        </p>
       )}
 
       <WeekNav

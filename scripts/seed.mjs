@@ -1,9 +1,12 @@
 // Fills an account with enough picks to test the app at a realistic size (the syllabus asks for 50+).
 //
-//   npm run db:seed                    A separate demo account: its own schedule, 60 picks, a history.
+//   npm run db:seed                    A separate demo account: its own schedule, 50+ picks, a history.
 //   npm run db:seed -- you@email.com   An existing account: adds a pick to every game that has none.
+//   npm run db:seed -- you@email.com --undo   Removes the picks this script added to that account.
+//   npm run db:seed -- --undo          Removes the demo account.
 //
-// Nothing is ever deleted from an existing account. The demo account is rebuilt on every run.
+// On an existing account the script only ever removes picks it added itself (they are marked
+// in the database). Picks you made yourself are never touched. The demo account is rebuilt on every run.
 // The picks are made up. The same run always produces the same picks.
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
@@ -42,7 +45,9 @@ await client.connect();
 
 try {
   await client.query("BEGIN");
-  const targetEmail = process.argv[2]?.trim().toLowerCase();
+  const args = process.argv.slice(2).map((arg) => arg.trim());
+  const undo = args.includes("--undo");
+  const targetEmail = args.find((arg) => !arg.startsWith("--"))?.toLowerCase();
   let userId;
   let password = null;
 
@@ -50,7 +55,30 @@ try {
     const found = await client.query("SELECT id FROM users WHERE lower(email) = $1", [targetEmail]);
     if (found.rows.length === 0) throw new Error(`No account with the email ${targetEmail}.`);
     userId = found.rows[0].id;
-  } else {
+  }
+
+  if (undo) {
+    if (!targetEmail) {
+      const gone = await client.query("DELETE FROM users WHERE email = $1 RETURNING id", [DEMO_EMAIL]);
+      await client.query("COMMIT");
+      console.log(gone.rows.length ? "Removed the demo account and everything in it." : "There was no demo account to remove.");
+    } else {
+      // History lines first: they point at the picks, and would lose that link once the picks go.
+      const lines = await client.query(
+        `DELETE FROM activity a USING picks p
+         WHERE a.pick_id = p.id AND p.user_id = $1 AND p.seeded RETURNING a.id`,
+        [userId],
+      );
+      const picks = await client.query("DELETE FROM picks WHERE user_id = $1 AND seeded RETURNING id", [userId]);
+      await client.query("COMMIT");
+      const left = await client.query("SELECT COUNT(*)::int AS n FROM picks WHERE user_id = $1", [userId]);
+      console.log(`Removed ${picks.rows.length} seeded picks and ${lines.rows.length} history entries from ${targetEmail}. ${left.rows[0].n} picks of your own remain.`);
+    }
+    await client.end();
+    process.exit(0);
+  }
+
+  if (!targetEmail) {
     // The demo account: removed and rebuilt, so the result is the same every time.
     await client.query("DELETE FROM users WHERE email = $1", [DEMO_EMAIL]);
     password = randomBytes(9).toString("base64url");
@@ -84,7 +112,7 @@ try {
     }
   }
 
-  // A pick for every game that has none. For the demo account that is weeks 1 to 15: 60 picks.
+  // A pick for games that have none. For the demo account that is weeks 1 to 15, less a few skipped.
   const games = await client.query(
     `SELECT g.id, g.week, g.away_team, g.home_team, g.kickoff
      FROM games g LEFT JOIN picks p ON p.game_id = g.id
@@ -93,7 +121,9 @@ try {
     [userId, Boolean(targetEmail)],
   );
   let added = 0;
-  for (const game of games.rows) {
+  for (const [index, game] of games.rows.entries()) {
+    // The demo account skips one game in eight, the way a real person misses a few.
+    if (!targetEmail && index % 8 === 5) continue;
     const picked = next() < 0.58 ? "home" : "away";
     const confidence = 1 + Math.floor(next() * 5);
     const note = pickFrom(NOTES) || null;
@@ -101,8 +131,8 @@ try {
     // Dated the day before kickoff, the way a real pick would be, but never in the future.
     const madeAt = new Date(Math.min(new Date(game.kickoff).getTime() - 26 * 60 * 60 * 1000, Date.now()));
     const pick = await client.query(
-      `INSERT INTO picks (user_id, game_id, picked, confidence, note, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $6) RETURNING id`,
+      `INSERT INTO picks (user_id, game_id, picked, confidence, note, created_at, updated_at, seeded)
+       VALUES ($1, $2, $3, $4, $5, $6, $6, true) RETURNING id`,
       [userId, game.id, picked, confidence, note, madeAt],
     );
     await client.query(
@@ -123,6 +153,9 @@ try {
   );
   const t = totals.rows[0];
   console.log(`Added ${added} picks. This account now has ${t.games} games, ${t.picks} picks and ${t.history} history entries.`);
+  if (targetEmail) {
+    console.log(`To take these picks out again: npm run db:seed -- ${targetEmail} --undo`);
+  }
   if (password) {
     console.log(`\nDemo account, shown once:\n  Email:    ${DEMO_EMAIL}\n  Password: ${password}\nRun this command again to rebuild the demo account with a new password.`);
   }

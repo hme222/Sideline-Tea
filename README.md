@@ -34,6 +34,7 @@ Working name. Change it in `src/lib/terms.ts`.
 - **Search and sorting:** on My picks, search by team name, abbreviation or words from a note, and sort five ways. Search and sort live in the URL next to the filters (for example `/picks?q=bills&sort=sure`).
 - **Activity history:** a dated log of every pick made, changed or removed, newest first, 25 to a page. Each line is written by the same database statement that changes the pick. Linked from My picks and My stats.
 - **Today and the current week:** the games page shows today's date and which NFL week it is, worked out from the schedule.
+- **Weekly recap (own idea):** for any week with results: your record, "Called it" (the pick to brag about), "So sure" (confident picks that lost), "The one you skipped", and one line to say on Monday with a copy button. All worked out from your picks; no AI writes it. Linked from Games, My picks and My stats.
 - **Clear outcomes:** every save, change and removal says whether it worked. Removing a pick or a game asks for confirmation first.
 
 ## Design principles: built for women without talking down
@@ -85,10 +86,16 @@ Known limits: the activity history covers picks, not edits to the schedule. Regu
 
 Run `npm run db:setup` again after pulling new code. It is safe to repeat and adds any new tables (v2 added `activity`).
 
+### Locked out
+
+The app has no "forgot password" page. `npm run db:set-password -- you@example.com` asks for a new password in your terminal, without showing it, and stores only its hash.
+
 ### Test data (50+ records)
 
-- `npm run db:seed` builds a separate demo account with its own 72-game schedule, 60 picks and a matching history, and prints its sign-in details once. Running it again rebuilds that account.
-- `npm run db:seed -- you@example.com` adds a made-up pick to every game on an existing account that has none. It never deletes anything.
+- `npm run db:seed` builds a separate demo account with its own 72-game schedule, more than 50 picks and a matching history, and prints its sign-in details once. Running it again rebuilds that account.
+- `npm run db:seed -- you@example.com` adds a made-up pick to every game on an existing account that has none.
+- `npm run db:seed -- you@example.com --undo` removes the picks the script added to that account, and their history. Picks you made yourself are never touched.
+- `npm run db:seed -- --undo` removes the demo account.
 
 `.env.local` is ignored by git. Never commit it.
 

@@ -1,8 +1,8 @@
 # Test results for v2
 
-These cases were run on 10 December 2026 with an automated browser (Playwright driving Chrome) against a local copy of the app and a local Postgres database, signed in as the seeded demo account (60 picks). They have not been repeated on the live site.
+These cases were run on 10 December 2026 with an automated browser (Playwright driving Chrome) against a local copy of the app and a local Postgres database, signed in as the seeded demo account (53 picks). They have not been repeated on the live site.
 
-"Counted" means the number on the page was compared with a separate count made directly in the database.
+"Counted" and "manual count" mean the number on the page was compared with a separate count made directly in the database.
 
 ## Dashboard
 
@@ -54,6 +54,21 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 | 8 | Reached from My picks and paged with the keyboard alone | Pass |
 | 9 | A new account sees an empty history and none of another user's entries | Pass |
 
+## Weekly recap (own idea)
+
+| # | Case | Result |
+|---|---|---|
+| 1 | Opens on the latest week that has a result for one of her picks | Pass |
+| 2 | The record for every one of the 13 recap weeks matches a manual count | Pass |
+| 3 | 'So sure' lists exactly the wrong picks made with confidence 4 or 5, in every week | Pass |
+| 4 | 'Called it' is always a pick she got right, and says 'better record' only when the records back it up | Pass |
+| 5 | 'The one you skipped' is always a finished game with no pick, and the skipped count is right | Pass |
+| 6 | The Monday line carries that week's real record, in every week | Pass |
+| 7 | A week that does not exist, has no results yet, or is not a number falls back to the latest recap | Pass |
+| 8 | 'Copy this line' works with the keyboard, says it copied, and the clipboard holds the line | Pass |
+| 9 | Reached from the Games page with the keyboard alone | Pass |
+| 10 | A new account sees "No recap yet" and none of another user's weeks | Pass |
+
 ## Messages
 
 | # | Case | Result |
@@ -75,9 +90,9 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 
 | # | Case | Result |
 |---|---|---|
-| 1 | With 60 picks each feature page loads in under a second | Pass |
-| 2 | No sideways scrolling at 390px wide with 60 picks | Pass |
-| 3 | No sideways scrolling at 1100px wide with 60 picks | Pass |
+| 1 | With 53 picks each feature page loads in under a second | Pass |
+| 2 | No sideways scrolling at 390px wide with 53 picks | Pass |
+| 3 | No sideways scrolling at 1100px wide with 53 picks | Pass |
 
 ## Bad input
 
@@ -99,16 +114,18 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 
 ## Totals
 
-- v2 cases: 48 of 48 passed.
+- v2 cases: 58 of 58 passed.
 - v1 still works: the 64 earlier end-to-end checks (sign-up, picks, games, filters, schedule pull, tea, data isolation) were rerun after v2 and all pass.
 
 ## Found and fixed while testing
 
 - **Null character in search crashed the page.** Typing or pasting a null character into the search box (`/picks?q=%00`) caused a database error and the error page. Search text and form text now have control characters removed before they reach the database. Covered by the "Bad input" case above.
 - **The live schedule service returned nothing without a season.** Found on the first real pull; the request now names the current season.
+- **The recap said "never looked back" about a pick made as a coin flip.** The wording now follows the confidence she gave at the time.
 
 ## Not covered
 
 - The live site on Vercel.
 - A real phone (only phone-sized browser windows).
 - Screen readers (labels and roles are checked, but nothing was listened to).
+- The set-password script's hidden typing in a real terminal (tested with piped input only).

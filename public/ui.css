@@ -258,3 +258,11 @@ table.data tbody tr:last-child>*{border-bottom:0}
   .site-header nav a{padding:0 var(--s-2)}
   table.data th,table.data td{padding:var(--s-2)}
 }
+
+/* ---------- Weekly recap ---------- */
+.recap-hero{align-items:flex-start;box-shadow:var(--sh-2)}
+.copy-line{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-3)}
+.copy-line>*{margin:0}
+.copy-line blockquote{padding:var(--s-4) var(--s-5);border-radius:var(--r-md);background:var(--c-accent);color:var(--c-onAccent);font:var(--t-h3);font-weight:var(--w-h3);max-width:var(--measure)}
+.copy-line blockquote::before{content:"\201C"}
+.copy-line blockquote::after{content:"\201D"}

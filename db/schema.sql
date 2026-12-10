@@ -59,6 +59,9 @@ CREATE TABLE IF NOT EXISTS activity (
 ALTER TABLE games ADD COLUMN IF NOT EXISTS away_score INTEGER CHECK (away_score >= 0);
 ALTER TABLE games ADD COLUMN IF NOT EXISTS home_score INTEGER CHECK (home_score >= 0);
 
+-- Marks picks made by the test-data script (npm run db:seed), so they can be removed again.
+ALTER TABLE picks ADD COLUMN IF NOT EXISTS seeded BOOLEAN NOT NULL DEFAULT false;
+
 CREATE INDEX IF NOT EXISTS games_user_week_idx ON games (user_id, week);
 CREATE INDEX IF NOT EXISTS picks_user_id_idx ON picks (user_id);
 CREATE INDEX IF NOT EXISTS activity_user_time_idx ON activity (user_id, created_at DESC);
