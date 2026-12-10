@@ -41,9 +41,24 @@ CREATE TABLE IF NOT EXISTS picks (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- A dated log of every pick she makes, changes or removes (the activity history).
+-- Each row is written by the same statement that changes the pick, so the two cannot disagree.
+-- The matchup and detail are kept as text so the log still reads correctly after a pick is removed.
+CREATE TABLE IF NOT EXISTS activity (
+  id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  pick_id    BIGINT REFERENCES picks(id) ON DELETE SET NULL,  -- NULL once the pick is gone
+  action     TEXT NOT NULL CHECK (action IN ('made', 'changed', 'removed')),
+  week       INTEGER NOT NULL,
+  matchup    TEXT NOT NULL,
+  detail     TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 -- Added after the first version. Safe to run on a database that already has the table.
 ALTER TABLE games ADD COLUMN IF NOT EXISTS away_score INTEGER CHECK (away_score >= 0);
 ALTER TABLE games ADD COLUMN IF NOT EXISTS home_score INTEGER CHECK (home_score >= 0);
 
 CREATE INDEX IF NOT EXISTS games_user_week_idx ON games (user_id, week);
 CREATE INDEX IF NOT EXISTS picks_user_id_idx ON picks (user_id);
+CREATE INDEX IF NOT EXISTS activity_user_time_idx ON activity (user_id, created_at DESC);

@@ -8,7 +8,11 @@ import { GameForm } from "../game-form";
 
 export const metadata: Metadata = { title: "Add a game" };
 
-export default function NewGamePage({ searchParams }: { searchParams: SearchParams }) {
+export default function NewGamePage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   return (
     <>
       <p>
@@ -22,7 +26,11 @@ export default function NewGamePage({ searchParams }: { searchParams: SearchPara
   );
 }
 
-async function NewGameContent({ searchParams }: { searchParams: SearchParams }) {
+async function NewGameContent({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   await requireUser();
   const week = parseWeek(first((await searchParams).week));
   return <GameForm initialValues={week ? { week: String(week) } : {}} />;

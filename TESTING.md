@@ -1,0 +1,114 @@
+# Test results for v2
+
+These cases were run on 10 December 2026 with an automated browser (Playwright driving Chrome) against a local copy of the app and a local Postgres database, signed in as the seeded demo account (60 picks). They have not been repeated on the live site.
+
+"Counted" means the number on the page was compared with a separate count made directly in the database.
+
+## Dashboard
+
+| # | Case | Result |
+|---|---|---|
+| 1 | Record tile matches a manual count of right, wrong and tied picks | Pass |
+| 2 | 'Picked right' percentage matches right / (right + wrong) | Pass |
+| 3 | 'Picks made' matches the number of picks in the database | Pass |
+| 4 | Every row of the confidence table matches a manual count for that level | Pass |
+| 5 | Every row of the week table matches a manual count, and the weeks add up to the total | Pass |
+| 6 | Most-picked team and home/away counts match manual counts | Pass |
+| 7 | Current streak matches a count back from the latest result | Pass |
+| 8 | Numbers use live data: 'Picks made' goes up by one after a new pick | Pass |
+| 9 | Reached from the main navigation, with the keyboard alone | Pass |
+| 10 | A new account with no picks sees an empty state, not zeros | Pass |
+
+## Search and sorting
+
+| # | Case | Result |
+|---|---|---|
+| 1 | With no search, every pick is listed | Pass |
+| 2 | Search 'bills' returns exactly the picks in Bills games | Pass |
+| 3 | Search ignores upper and lower case ('BiLLs' gives the same list) | Pass |
+| 4 | Search matches a team abbreviation ('KC') | Pass |
+| 5 | Search matches words from a note | Pass |
+| 6 | A search with no matches shows an empty state with a way back | Pass |
+| 7 | The characters % and _ are searched for literally, not as wildcards | Pass |
+| 8 | A script tag typed into search is shown as plain text and does nothing | Pass |
+| 9 | Sort 'most sure first' runs 5 down to 1; 'least sure first' runs 1 up to 5 | Pass |
+| 10 | Sort 'oldest first' matches the games in kickoff order | Pass |
+| 11 | Sort 'team I picked, A to Z' is in alphabetical order | Pass |
+| 12 | Search, filter and sort combine, and the URL reloads to the same list | Pass |
+| 13 | A made-up sort value in the URL falls back to the default order | Pass |
+| 14 | Works with the keyboard alone: type in the search box and press Enter | Pass |
+| 15 | Every control in the search form has a label | Pass |
+| 16 | One user's search never returns another user's picks | Pass |
+
+## Activity history
+
+| # | Case | Result |
+|---|---|---|
+| 1 | Making a pick adds a 'Made' entry at the top with the matchup and the time | Pass |
+| 2 | Changing a pick adds a 'Changed' entry that says what it was before and after | Pass |
+| 3 | Removing a pick adds a 'Removed' entry, kept after the pick is gone, with no dead link | Pass |
+| 4 | Entries are newest first, and every entry carries a time | Pass |
+| 5 | A change that is refused (the game is locked) adds no entry | Pass |
+| 6 | History is split into pages of 25: page 3 holds the remainder, and the pages add up | Pass |
+| 7 | A page number that is too high, or not a number, still shows a real page | Pass |
+| 8 | Reached from My picks and paged with the keyboard alone | Pass |
+| 9 | A new account sees an empty history and none of another user's entries | Pass |
+
+## Messages
+
+| # | Case | Result |
+|---|---|---|
+| 1 | Saving a pick shows 'Pick saved.' | Pass |
+| 2 | Changing a pick shows 'Pick updated.' | Pass |
+| 3 | Removing a pick shows 'Pick removed.' | Pass |
+| 4 | Adding a game shows 'Game added.' | Pass |
+| 5 | Removing a game shows 'Game removed' | Pass |
+
+## Confirmations
+
+| # | Case | Result |
+|---|---|---|
+| 1 | Removing a pick asks for confirmation first (nothing is removed by the first press) | Pass |
+| 2 | Removing a game asks for confirmation first | Pass |
+
+## Size (50+ records)
+
+| # | Case | Result |
+|---|---|---|
+| 1 | With 60 picks each feature page loads in under a second | Pass |
+| 2 | No sideways scrolling at 390px wide with 60 picks | Pass |
+| 3 | No sideways scrolling at 1100px wide with 60 picks | Pass |
+
+## Bad input
+
+| # | Case | Result |
+|---|---|---|
+| 1 | A null character in the search box does not crash the page | Pass |
+
+## Seed data
+
+| # | Case | Result |
+|---|---|---|
+| 1 | seed script created 50+ records | Pass |
+
+## Browser console
+
+| # | Case | Result |
+|---|---|---|
+| 1 | No errors in the browser console during the v2 run | Pass |
+
+## Totals
+
+- v2 cases: 48 of 48 passed.
+- v1 still works: the 64 earlier end-to-end checks (sign-up, picks, games, filters, schedule pull, tea, data isolation) were rerun after v2 and all pass.
+
+## Found and fixed while testing
+
+- **Null character in search crashed the page.** Typing or pasting a null character into the search box (`/picks?q=%00`) caused a database error and the error page. Search text and form text now have control characters removed before they reach the database. Covered by the "Bad input" case above.
+- **The live schedule service returned nothing without a season.** Found on the first real pull; the request now names the current season.
+
+## Not covered
+
+- The live site on Vercel.
+- A real phone (only phone-sized browser windows).
+- Screen readers (labels and roles are checked, but nothing was listened to).

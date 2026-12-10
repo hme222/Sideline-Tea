@@ -13,7 +13,11 @@ import { PickForm } from "../pick-form";
 
 export const metadata: Metadata = { title: "Make a pick" };
 
-export default function NewPickPage({ searchParams }: { searchParams: SearchParams }) {
+export default function NewPickPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   return (
     <>
       <p>
@@ -27,7 +31,11 @@ export default function NewPickPage({ searchParams }: { searchParams: SearchPara
   );
 }
 
-async function NewPickContent({ searchParams }: { searchParams: SearchParams }) {
+async function NewPickContent({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   const user = await requireUser();
   const gameId = first((await searchParams).game);
   const game = isId(gameId) ? await getGame(user.id, gameId) : null;
@@ -39,7 +47,8 @@ async function NewPickContent({ searchParams }: { searchParams: SearchParams }) 
     return (
       <>
         <p>
-          {game.awayTeam} at {game.homeTeam} has already kicked off, so picks are locked.
+          {game.awayTeam} at {game.homeTeam} has already kicked off, so picks
+          are locked.
         </p>
         <Explain term="locked" />
       </>
@@ -53,12 +62,13 @@ async function NewPickContent({ searchParams }: { searchParams: SearchParams }) 
   return (
     <>
       <p>
-        {game.awayTeam} at {game.homeTeam} · Week {game.week} · {formatKickoff(game.kickoff)}
+        {game.awayTeam} at {game.homeTeam} · Week {game.week} ·{" "}
+        {formatKickoff(game.kickoff)}
       </p>
       {(awayRecord || homeRecord) && (
         <p>
-          So far this season: {game.awayTeam} {awayRecord || "no games yet"}, {game.homeTeam}{" "}
-          {homeRecord || "no games yet"}.
+          So far this season: {game.awayTeam} {awayRecord || "no games yet"},{" "}
+          {game.homeTeam} {homeRecord || "no games yet"}.
         </p>
       )}
       <Explain term="teamRecord" />

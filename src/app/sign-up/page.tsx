@@ -11,7 +11,9 @@ export default function SignUpPage() {
   return (
     <>
       <h1>Create your account</h1>
-      <p>It takes about a minute. Your picks and your record are private to you.</p>
+      <p>
+        It takes about a minute. Your picks and your record are private to you.
+      </p>
       <section>
         <SignUpForm />
       </section>

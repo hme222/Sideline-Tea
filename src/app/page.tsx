@@ -7,7 +7,10 @@ import { PITCH, TAGLINE } from "@/lib/terms";
 
 // "Be in on it by" + "Sunday.": the last word carries the shimmer highlight.
 const HEADLINE_END = TAGLINE.split(" ").at(-1) ?? "";
-const HEADLINE_START = TAGLINE.slice(0, TAGLINE.length - HEADLINE_END.length).trim();
+const HEADLINE_START = TAGLINE.slice(
+  0,
+  TAGLINE.length - HEADLINE_END.length,
+).trim();
 
 // The front door, for someone who has not joined yet. Everything fits in about
 // one phone screen: the promise, the way in, how it works, and a taste of the tea.
@@ -59,12 +62,14 @@ export default function HomePage() {
         </h2>
         <p>
           <strong>
-            The quarterback just lost his <span className="mark">bodyguard</span>
+            The quarterback just lost his{" "}
+            <span className="mark">bodyguard</span>
           </strong>
         </p>
         <p>
-          A team&rsquo;s left tackle is out for at least four games. He protects the
-          quarterback&rsquo;s blind side, so expect more hits and faster throws.
+          A team&rsquo;s left tackle is out for at least four games. He protects
+          the quarterback&rsquo;s blind side, so expect more hits and faster
+          throws.
         </p>
         <p className="hint">An example, not a real story.</p>
       </section>

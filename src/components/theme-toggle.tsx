@@ -7,7 +7,8 @@ export function ThemeToggle() {
     const root = document.documentElement;
     const isDark =
       root.dataset.mode === "dark" ||
-      (!root.dataset.mode && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      (!root.dataset.mode &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
     const next = isDark ? "light" : "dark";
     root.dataset.mode = next;
     try {

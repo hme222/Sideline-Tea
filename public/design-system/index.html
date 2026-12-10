@@ -9,23 +9,23 @@
 <style>
 /* Every component below is styled only through the variables in tokens.css,
    so switching data-mode restyles all of it with no component changes. */
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px 80px}
+.wrap{max-width:var(--guide-width);margin:0 auto;padding:0 var(--s-5) var(--s-8)}
 </style>
 </head>
 <body>
 
 <style>
 .bar{position:sticky;top:0;z-index:5;background:var(--c-surface);border-bottom:var(--bw) solid var(--c-borderStrong)}
-.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-top:12px;padding-bottom:12px}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3) var(--s-5);padding-top:var(--s-3);padding-bottom:12px}
 .bar strong{font:var(--t-h3);font-weight:var(--w-h3);margin-right:auto}
-.seg{display:flex;align-items:center;gap:8px;font:var(--t-small);font-weight:var(--w-small)}
+.seg{display:flex;align-items:center;gap:var(--s-2);font:var(--t-small);font-weight:var(--w-small)}
 .seg div{display:flex;flex-wrap:wrap;border:var(--bw) solid var(--c-borderStrong);border-radius:var(--btn-radius);overflow:hidden}
-.seg button{font:inherit;font-weight:700;min-height:40px;padding:6px 12px;flex:1 0 auto;border:0;background:var(--c-surface);color:var(--c-text);cursor:pointer}
+.seg button{font:inherit;font-weight:700;min-height:var(--control-sm);padding:var(--s-2) var(--s-3);flex:1 0 auto;border:0;background:var(--c-surface);color:var(--c-text);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--c-text);color:var(--c-bg)}
-.seg button:focus-visible{outline:var(--focus-ring);outline-offset:-3px}
+.seg button:focus-visible{outline:var(--focus-ring);outline-offset:calc(var(--focus-offset) * -1)}
 section{padding-top:var(--s-7)}
-.sec-title{font:var(--t-h2);font-weight:var(--w-h2);margin:4px 0 10px;padding-bottom:8px;border-bottom:var(--title-rule)}
-.sec-note{color:var(--c-muted);max-width:65ch;margin-bottom:var(--s-5)}
+.sec-title{font:var(--t-h2);font-weight:var(--w-h2);margin:var(--s-1) 0 var(--s-3);padding-bottom:8px;border-bottom:var(--title-rule)}
+.sec-note{color:var(--c-muted);max-width:var(--measure);margin-bottom:var(--s-5)}
 </style>
 <div class="bar"><div class="wrap">
   <strong><a href="/">Sideline Tea</a> design system</strong>
@@ -40,8 +40,8 @@ section{padding-top:var(--s-7)}
 
 <style>
 .intro{padding-top:var(--s-7)}
-.intro h1{font:var(--t-display);font-weight:var(--w-display);max-width:16ch}
-.intro p{max-width:60ch;margin-top:var(--s-4)}
+.intro h1{font:var(--t-display);font-weight:var(--w-display);max-width:var(--stat-min)}
+.intro p{max-width:var(--measure);margin-top:var(--s-4)}
 .demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s-6);margin-top:var(--s-6);align-items:start}
 .sample-label{font:var(--t-small);color:var(--c-muted);margin-top:var(--s-3)}
 </style>
@@ -89,14 +89,14 @@ section{padding-top:var(--s-7)}
 <style>
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s-3)}
 .sw{border:var(--bw) solid var(--c-border);border-radius:var(--r-sm);overflow:hidden;background:var(--c-surface)}
-.sw i{display:block;height:56px;border-bottom:var(--bw) solid var(--c-border)}
-.sw div{padding:8px 10px;display:flex;flex-direction:column;gap:2px;font:var(--t-small)}
+.sw i{display:block;height:var(--s-8);border-bottom:var(--bw) solid var(--c-border)}
+.sw div{padding:var(--s-2) var(--s-3);display:flex;flex-direction:column;gap:var(--s-half);font:var(--t-small)}
 .sw b{font-weight:700}
-.sw code,.ramp code,table code{font:500 .8125rem/1.3 var(--font-body)}
+.sw code,.ramp code,table code{font:var(--t-small)}
 .sw span{color:var(--c-muted)}
 .ramp{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));margin-top:var(--s-5);border:var(--bw) solid var(--c-borderStrong);border-radius:var(--r-sm);overflow:hidden}
-.ramp div{padding:28px 4px 6px;font:var(--t-caption);display:flex;flex-direction:column;gap:2px;min-width:0}
-.ramp code{font-size:.6875rem;overflow-wrap:anywhere}
+.ramp div{padding:var(--s-6) var(--s-1) var(--s-2);font:var(--t-caption);display:flex;flex-direction:column;gap:var(--s-half);min-width:0}
+.ramp code{font-size:var(--caption-size);overflow-wrap:anywhere}
 .subhead{font:var(--t-h3);font-weight:var(--w-h3);margin:var(--s-5) 0 var(--s-2)}
 </style>
 <section id="color">
@@ -111,13 +111,13 @@ section{padding-top:var(--s-7)}
 
 <style>
 .table-box{overflow-x:auto;border:var(--bw) solid var(--c-borderStrong);border-radius:var(--r-sm);background:var(--c-surface)}
-table{border-collapse:collapse;width:100%;min-width:560px;font:var(--t-small)}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--c-border);vertical-align:middle}
+table{border-collapse:collapse;width:100%;min-width:var(--guide-table);font:var(--t-small)}
+th,td{padding:var(--s-3);text-align:left;border-bottom:1px solid var(--c-border);vertical-align:middle}
 th{font:var(--t-caption);font-weight:var(--w-caption);letter-spacing:var(--caption-track);text-transform:var(--caption-case);color:var(--c-muted)}
 tr:last-child td{border-bottom:0}
 td.num{font-variant-numeric:tabular-nums;font-weight:700}
-.chip{display:inline-block;min-width:52px;padding:6px 10px;border-radius:var(--r-sm);font-weight:700;text-align:center;border:1px solid var(--c-border)}
-.line-chip{display:inline-block;width:52px;height:30px;border-radius:var(--r-sm);border:3px solid}
+.chip{display:inline-block;min-width:var(--tap);padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);font-weight:700;text-align:center;border:1px solid var(--c-border)}
+.line-chip{display:inline-block;width:var(--tap);height:var(--stamp-h);border-radius:var(--r-sm);border:3px solid}
 .pass{color:var(--c-success);font-weight:700}.fail{color:var(--c-error);font-weight:700}
 </style>
 <section id="contrast">
@@ -136,7 +136,7 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
 .type-row .meta{font:var(--t-small);color:var(--c-muted)}
 .type-row .meta b{display:block;color:var(--c-text)}
 .type-row p{min-width:0;overflow-wrap:anywhere}
-@media (max-width:560px){.type-row{grid-template-columns:1fr;gap:4px}}
+@media (max-width:560px){.type-row{grid-template-columns:1fr;gap:var(--s-1)}}
 </style>
 <section id="type">
   <p class="eyebrow">03</p>
@@ -154,13 +154,13 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
 </section>
 
 <style>
-.space-row{display:flex;align-items:center;gap:var(--s-4);padding:6px 0;font:var(--t-small)}
-.space-row b{width:44px}
-.space-row i{display:block;height:16px;background:var(--c-primary);border-radius:2px}
+.space-row{display:flex;align-items:center;gap:var(--s-4);padding:var(--s-2) 0;font:var(--t-small)}
+.space-row b{width:var(--tap)}
+.space-row i{display:block;height:var(--s-4);background:var(--c-primary);border-radius:var(--r-xs)}
 .space-row span{color:var(--c-muted)}
 .shape-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:var(--s-5)}
 .shape{display:flex;flex-direction:column;gap:var(--s-2);font:var(--t-small)}
-.shape i{display:block;height:72px;background:var(--c-surface);border:var(--bw) solid var(--card-border)}
+.shape i{display:block;height:var(--control-md);background:var(--c-surface);border:var(--bw) solid var(--card-border)}
 .shape span{color:var(--c-muted)}
 </style>
 <section id="space">
@@ -186,7 +186,7 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
 <style>
 .comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s-5);margin-bottom:var(--s-6)}
 .state{display:flex;flex-direction:column;gap:var(--s-2);align-items:flex-start;min-width:0}
-.state>.eyebrow{margin-bottom:2px}
+.state>.eyebrow{margin-bottom:var(--s-half)}
 </style>
 <section id="components">
   <p class="eyebrow">05</p>
@@ -248,6 +248,18 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
     <div class="state"><span class="eyebrow">Plain-language explainer</span><details class="explain"><summary>What is a pick'em?</summary><p>You pick who wins each game. No points, no money, no roster.</p></details></div>
     <div class="state"><span class="eyebrow">Confirm before deleting</span><details class="confirm"><summary>Remove this pick</summary><div><p>This removes your pick for this game.</p><button type="button" class="btn danger">Yes, remove my pick</button></div></details></div>
     <div class="state"><span class="eyebrow">Week links</span><ul class="week-nav"><li><a href="#components">Week 14</a></li><li><a href="#components" aria-current="page">Week 15</a></li><li><a href="#components">Week 16</a></li></ul></div>
+  </div>
+
+  <h3 class="subhead">Messages, numbers and history</h3>
+  <div class="comp">
+    <div class="state"><span class="eyebrow">Message: it worked</span><p class="flash ok">Pick saved.</p></div>
+    <div class="state"><span class="eyebrow">Message: it did not</span><p class="flash error">This pick was not removed. The game has kicked off.</p></div>
+    <div class="state"><span class="eyebrow">Today and the current week</span><p class="today"><span class="eyebrow">Today</span><strong>Thursday, December 10</strong><span>Week 14 of the NFL season</span></p></div>
+  </div>
+  <div class="comp">
+    <div class="state"><span class="eyebrow">Key number</span><dl class="stat-tiles" style="width:100%"><div class="stat"><dt>Picked right</dt><dd>62%</dd><p class="hint">31 of 50 decided</p></div></dl></div>
+    <div class="state"><span class="eyebrow">Data table</span><div class="table-wrap" style="width:100%"><table class="data"><thead><tr><th scope="col">How sure</th><th scope="col">Right</th><th scope="col">Wrong</th></tr></thead><tbody><tr><th scope="row">5: certain</th><td>7</td><td>2</td></tr><tr><th scope="row">1: a coin flip</th><td>4</td><td>5</td></tr></tbody></table></div></div>
+    <div class="state"><span class="eyebrow">History entry</span><div class="card" style="width:100%"><p class="row"><span class="badge wait">Changed</span><span class="hint">Thu, Dec 10, 11:19:18 AM ET</span></p><h3>Dallas Cowboys at Philadelphia Eagles</h3><p>Week 14 · Now the Eagles, confidence 4. Before: the Cowboys, confidence 2</p></div></div>
   </div>
 </section>
 

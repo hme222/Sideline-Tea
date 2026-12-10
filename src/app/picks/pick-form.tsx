@@ -8,7 +8,10 @@ import { savePick } from "./actions";
 
 const CONFIDENCE_OPTIONS = [
   { value: "", label: "Choose one" },
-  ...Object.entries(CONFIDENCE_LABELS).map(([value, label]) => ({ value, label })),
+  ...Object.entries(CONFIDENCE_LABELS).map(([value, label]) => ({
+    value,
+    label,
+  })),
 ];
 
 type PickFormProps = {
@@ -20,8 +23,17 @@ type PickFormProps = {
   initialValues: Record<string, string>;
 };
 
-export function PickForm({ gameId, pickId, awayTeam, homeTeam, initialValues }: PickFormProps) {
-  const [state, formAction, pending] = useActionState(savePick, formStateWith(initialValues));
+export function PickForm({
+  gameId,
+  pickId,
+  awayTeam,
+  homeTeam,
+  initialValues,
+}: PickFormProps) {
+  const [state, formAction, pending] = useActionState(
+    savePick,
+    formStateWith(initialValues),
+  );
 
   return (
     <form action={formAction} className="stack" noValidate>
@@ -33,7 +45,9 @@ export function PickForm({ gameId, pickId, awayTeam, homeTeam, initialValues }: 
       <input type="hidden" name="gameId" value={gameId} />
       <input type="hidden" name="pickId" value={pickId ?? ""} />
 
-      <fieldset aria-describedby={state.errors.picked ? "picked-error" : undefined}>
+      <fieldset
+        aria-describedby={state.errors.picked ? "picked-error" : undefined}
+      >
         <legend>Who wins?</legend>
         {/* key makes the radios show the chosen team again after a failed submit */}
         <div key={state.values.picked ?? "none"}>
@@ -78,7 +92,9 @@ export function PickForm({ gameId, pickId, awayTeam, homeTeam, initialValues }: 
           name="note"
           defaultValue={state.values.note}
           aria-invalid={state.errors.note ? true : undefined}
-          aria-describedby={state.errors.note ? "note-hint note-error" : "note-hint"}
+          aria-describedby={
+            state.errors.note ? "note-hint note-error" : "note-hint"
+          }
         />
         <p id="note-hint" className="hint">
           A line for future you. Up to 280 characters.

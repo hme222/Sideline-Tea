@@ -29,7 +29,9 @@ export async function findUserWithPasswordByEmail(
     "SELECT id, email, display_name, password_hash FROM users WHERE email = $1",
     [email.toLowerCase()],
   );
-  return rows[0] ? { ...toUser(rows[0]), passwordHash: rows[0].password_hash } : null;
+  return rows[0]
+    ? { ...toUser(rows[0]), passwordHash: rows[0].password_hash }
+    : null;
 }
 
 /** Returns null when the email is already taken. */

@@ -18,7 +18,10 @@ import { parseEasternDateTime } from "@/lib/time";
 
 const WINNERS = ["away", "home", "tie"];
 
-export async function saveGame(_previous: FormState, formData: FormData): Promise<FormState> {
+export async function saveGame(
+  _previous: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const user = await requireUser();
 
   const id = readText(formData, "id");
@@ -46,9 +49,11 @@ export async function saveGame(_previous: FormState, formData: FormData): Promis
   }
   if (!values.kickoff) errors.kickoff = "Enter the kickoff date and time.";
   else if (!kickoff) errors.kickoff = "Enter a real date and time.";
-  if (values.winner && !WINNERS.includes(values.winner)) errors.winner = "Choose a result.";
+  if (values.winner && !WINNERS.includes(values.winner))
+    errors.winner = "Choose a result.";
   else if (values.winner && kickoff && kickoff > new Date()) {
-    errors.winner = "This game has not kicked off yet, so it cannot have a result.";
+    errors.winner =
+      "This game has not kicked off yet, so it cannot have a result.";
   }
 
   if (Object.keys(errors).length > 0 || !week || !away || !home || !kickoff) {
@@ -75,16 +80,16 @@ export async function saveGame(_previous: FormState, formData: FormData): Promis
 
   revalidatePath("/games");
   revalidatePath("/picks");
-  redirect(`/games/manage?week=${week}`);
+  redirect(`/games/manage?week=${week}&done=${id ? "changed" : "added"}`);
 }
 
 export async function removeGame(formData: FormData): Promise<void> {
   const user = await requireUser();
   const id = readText(formData, "id");
-  if (isId(id)) await deleteGame(user.id, id);
+  const removed = isId(id) ? await deleteGame(user.id, id) : false;
   revalidatePath("/games");
   revalidatePath("/picks");
-  redirect("/games/manage");
+  redirect(`/games/manage?done=${removed ? "removed" : "missing"}`);
 }
 
 export type SyncState = { message: string; ok: boolean };
@@ -104,7 +109,8 @@ export async function pullSchedule(): Promise<SyncState> {
           : `Schedule updated: ${saved} games, with results for the ones already played.`,
     };
   } catch (error) {
-    if (error instanceof ScheduleFeedError) return { ok: false, message: error.message };
+    if (error instanceof ScheduleFeedError)
+      return { ok: false, message: error.message };
     throw error;
   }
 }

@@ -10,7 +10,10 @@ import { isId } from "@/lib/params";
 const LOCKED_MESSAGE =
   "This game has kicked off, so the pick is locked and was not saved.";
 
-export async function savePick(_previous: FormState, formData: FormData): Promise<FormState> {
+export async function savePick(
+  _previous: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const user = await requireUser();
 
   const pickId = readText(formData, "pickId");
@@ -35,11 +38,16 @@ export async function savePick(_previous: FormState, formData: FormData): Promis
   }
   if (Object.keys(errors).length > 0) return { errors, values };
 
-  const input = { picked: values.picked as "away" | "home", confidence, note: values.note };
+  const input = {
+    picked: values.picked as "away" | "home",
+    confidence,
+    note: values.note,
+  };
 
   let savedId: string | null = null;
   if (pickId) {
-    if (isId(pickId) && (await updatePick(user.id, pickId, input))) savedId = pickId;
+    if (isId(pickId) && (await updatePick(user.id, pickId, input)))
+      savedId = pickId;
   } else if (isId(gameId)) {
     savedId = await createPick(user.id, gameId, input);
   }
@@ -47,7 +55,7 @@ export async function savePick(_previous: FormState, formData: FormData): Promis
 
   revalidatePath("/games");
   revalidatePath("/picks");
-  redirect(`/picks/${savedId}`);
+  redirect(`/picks/${savedId}?done=${pickId ? "changed" : "made"}`);
 }
 
 /**
@@ -58,9 +66,14 @@ export async function quickPick(formData: FormData): Promise<void> {
   const user = await requireUser();
   const gameId = readText(formData, "gameId");
   const picked = readText(formData, "picked");
-  if (!isId(gameId) || (picked !== "away" && picked !== "home")) redirect("/games");
+  if (!isId(gameId) || (picked !== "away" && picked !== "home"))
+    redirect("/games");
 
-  const pickId = await createPick(user.id, gameId, { picked, confidence: 3, note: "" });
+  const pickId = await createPick(user.id, gameId, {
+    picked,
+    confidence: 3,
+    note: "",
+  });
   // Not saved means the game kicked off, or already has a pick. That page explains which.
   if (!pickId) redirect(`/picks/new?game=${gameId}`);
 
@@ -77,5 +90,6 @@ export async function removePick(formData: FormData): Promise<void> {
   revalidatePath("/games");
   revalidatePath("/picks");
   // If it could not be removed (the game locked in the meantime), go back to the pick.
-  redirect(removed || !isId(id) ? "/picks" : `/picks/${id}`);
+  if (removed) redirect("/picks?done=removed");
+  redirect(isId(id) ? `/picks/${id}?done=locked` : "/picks");
 }

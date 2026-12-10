@@ -39,6 +39,10 @@
   --grain-size:160px 160px;
   --focus-ring:3px solid var(--c-focus);
   --focus-offset:3px;
+  --stat-min:150px;
+  --guide-width:1040px;
+  --guide-table:560px;
+  --caption-size:.6875rem;
   --brew-size:120px;
   --brew-line:3px;
   --w-regular:400;

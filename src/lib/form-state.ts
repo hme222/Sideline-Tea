@@ -16,5 +16,6 @@ export const EMPTY_FORM_STATE: FormState = { errors: {}, values: {} };
 
 export function readText(formData: FormData, name: string): string {
   const value = formData.get(name);
-  return typeof value === "string" ? value.trim() : "";
+  // The database cannot store a null character, so one never gets that far.
+  return typeof value === "string" ? value.replaceAll("\u0000", "").trim() : "";
 }

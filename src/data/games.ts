@@ -88,11 +88,14 @@ export async function listGames(userId: string, week: number): Promise<Game[]> {
   return rows.map(toGame);
 }
 
-export async function getGame(userId: string, gameId: string): Promise<Game | null> {
-  const rows = await query<GameRow>(`${GAME_SELECT} WHERE g.user_id = $1 AND g.id = $2`, [
-    userId,
-    gameId,
-  ]);
+export async function getGame(
+  userId: string,
+  gameId: string,
+): Promise<Game | null> {
+  const rows = await query<GameRow>(
+    `${GAME_SELECT} WHERE g.user_id = $1 AND g.id = $2`,
+    [userId, gameId],
+  );
   return rows[0] ? toGame(rows[0]) : null;
 }
 
@@ -127,7 +130,9 @@ export type TeamRecord = { wins: number; losses: number; ties: number };
  * Each team's win-loss record, counted from the finished games on her schedule.
  * Calculated on every read; never stored. Keyed by team abbreviation.
  */
-export async function listTeamRecords(userId: string): Promise<Map<string, TeamRecord>> {
+export async function listTeamRecords(
+  userId: string,
+): Promise<Map<string, TeamRecord>> {
   const rows = await query<TeamRecord & { abbr: string }>(
     `SELECT r.abbr,
             COUNT(*) FILTER (WHERE r.outcome = 'win')::int  AS wins,
@@ -158,7 +163,10 @@ export type GameInput = {
   winner: Winner | null;
 };
 
-export async function createGame(userId: string, input: GameInput): Promise<string> {
+export async function createGame(
+  userId: string,
+  input: GameInput,
+): Promise<string> {
   const rows = await query<{ id: string }>(
     `INSERT INTO games (user_id, week, away_team, away_abbr, home_team, home_abbr, kickoff, winner)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -208,7 +216,10 @@ export async function updateGame(
 }
 
 /** Deleting a game also deletes the pick made on it. */
-export async function deleteGame(userId: string, gameId: string): Promise<boolean> {
+export async function deleteGame(
+  userId: string,
+  gameId: string,
+): Promise<boolean> {
   const rows = await query<{ id: string }>(
     "DELETE FROM games WHERE user_id = $1 AND id = $2 RETURNING id",
     [userId, gameId],
@@ -222,7 +233,11 @@ export async function deleteGame(userId: string, gameId: string): Promise<boolea
  */
 export async function saveGamesFromFeed(
   userId: string,
-  games: (GameInput & { externalId: string; awayScore: number | null; homeScore: number | null })[],
+  games: (GameInput & {
+    externalId: string;
+    awayScore: number | null;
+    homeScore: number | null;
+  })[],
 ): Promise<number> {
   if (games.length === 0) return 0;
   const rows = await query<{ id: string }>(

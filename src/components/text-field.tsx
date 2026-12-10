@@ -3,11 +3,12 @@
 type TextFieldProps = {
   label: string;
   name: string;
-  type?: "text" | "email" | "password" | "number" | "datetime-local";
+  type?: "text" | "email" | "password" | "number" | "datetime-local" | "search";
   defaultValue?: string;
   hint?: string;
   error?: string;
   autoComplete?: string;
+  maxLength?: number;
 };
 
 export function TextField({
@@ -18,6 +19,7 @@ export function TextField({
   hint,
   error,
   autoComplete,
+  maxLength,
 }: TextFieldProps) {
   const hintId = hint ? `${name}-hint` : undefined;
   const errorId = error ? `${name}-error` : undefined;
@@ -31,8 +33,11 @@ export function TextField({
         type={type}
         defaultValue={defaultValue}
         autoComplete={autoComplete}
+        maxLength={maxLength}
         aria-invalid={error ? true : undefined}
-        aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
+        aria-describedby={
+          [hintId, errorId].filter(Boolean).join(" ") || undefined
+        }
       />
       {hint && (
         <p id={hintId} className="hint">

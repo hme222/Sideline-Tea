@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Explain } from "@/components/explain";
+import { Flash } from "@/components/flash";
 import { Loading } from "@/components/loading";
 import { ResultBadge } from "@/components/result-badge";
 import { SelectField } from "@/components/select-field";
+import { TextField } from "@/components/text-field";
 import { listWeeks, type PickResult } from "@/data/games";
 import {
   countPicks,
@@ -12,16 +14,22 @@ import {
   listPicks,
   pickedTeam,
   PICK_RESULTS,
+  PICK_SORTS,
   type PickRecord,
+  type PickSort,
 } from "@/data/picks";
 import { requireUser } from "@/lib/auth";
-import { first, parseWeek, type SearchParams } from "@/lib/params";
-import { RESULT_LABELS } from "@/lib/terms";
+import { cleanSearch, first, parseWeek, type SearchParams } from "@/lib/params";
+import { CONFIDENCE_LABELS, RESULT_LABELS } from "@/lib/terms";
 import { formatKickoff } from "@/lib/time";
 
 export const metadata: Metadata = { title: "My picks" };
 
-export default function PicksPage({ searchParams }: { searchParams: SearchParams }) {
+export default function PicksPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   return (
     <>
       <h1>My picks</h1>
@@ -31,6 +39,8 @@ export default function PicksPage({ searchParams }: { searchParams: SearchParams
     </>
   );
 }
+
+const MAX_SEARCH_LENGTH = 60;
 
 function formatRecord(record: PickRecord): string {
   const base = `${record.right}-${record.wrong}`;
@@ -46,22 +56,34 @@ async function PicksContent({ searchParams }: { searchParams: SearchParams }) {
   const result = PICK_RESULTS.includes(resultParam as PickResult)
     ? (resultParam as PickResult)
     : null;
-  const isFiltered = week !== null || result !== null;
+  // Search and sort live in the URL too (?q=bills&sort=sure).
+  const search = cleanSearch(first(params.q), MAX_SEARCH_LENGTH);
+  const sortParam = first(params.sort);
+  const sort: PickSort = Object.hasOwn(PICK_SORTS, sortParam)
+    ? (sortParam as PickSort)
+    : "recent";
+  const isFiltered = week !== null || result !== null || search !== "";
+  const removed = first(params.done) === "removed";
 
   const [picks, total, record, weeks] = await Promise.all([
-    listPicks(user.id, { week, result }),
+    listPicks(user.id, { week, result, search, sort }),
     countPicks(user.id),
     getRecord(user.id, week),
     listWeeks(user.id),
   ]);
 
   const decided = record.right + record.wrong;
-  const winRate = decided > 0 ? Math.round((record.right / decided) * 100) : null;
+  const winRate =
+    decided > 0 ? Math.round((record.right / decided) * 100) : null;
 
   return (
     <>
+      {removed && <Flash kind="ok">Pick removed.</Flash>}
+
       <section aria-labelledby="record-heading">
-        <h2 id="record-heading">{week ? `Week ${week} record` : "Season record"}</h2>
+        <h2 id="record-heading">
+          {week ? `Week ${week} record` : "Season record"}
+        </h2>
         <p className="record">{formatRecord(record)}</p>
         <p>
           {winRate === null
@@ -70,13 +92,31 @@ async function PicksContent({ searchParams }: { searchParams: SearchParams }) {
           {record.pending > 0 && `${record.pending} still to play.`}
         </p>
         <Explain term="record" />
+        <p className="row">
+          <Link href="/stats">See all your stats</Link>
+          <Link href="/history">See your activity history</Link>
+        </p>
       </section>
 
       <section aria-labelledby="list-heading">
         <h2 id="list-heading">All picks</h2>
 
         {total > 0 && (
-          <form method="get" action="/picks" className="filters" aria-label="Filter picks">
+          <form
+            method="get"
+            action="/picks"
+            className="filters"
+            role="search"
+            aria-label="Search, filter and sort picks"
+          >
+            <TextField
+              label="Search"
+              name="q"
+              type="search"
+              defaultValue={search}
+              hint="A team name, or words from your note."
+              maxLength={MAX_SEARCH_LENGTH}
+            />
             <SelectField
               label="Week"
               name="week"
@@ -91,27 +131,47 @@ async function PicksContent({ searchParams }: { searchParams: SearchParams }) {
               name="result"
               options={[
                 { value: "", label: "All results" },
-                ...PICK_RESULTS.map((r) => ({ value: r, label: RESULT_LABELS[r] })),
+                ...PICK_RESULTS.map((r) => ({
+                  value: r,
+                  label: RESULT_LABELS[r],
+                })),
               ]}
               defaultValue={result ?? ""}
             />
+            <SelectField
+              label="Sort by"
+              name="sort"
+              options={Object.entries(PICK_SORTS).map(([value, { label }]) => ({
+                value,
+                label,
+              }))}
+              defaultValue={sort}
+            />
             <button type="submit" className="btn secondary">
-              Apply filters
+              Apply
             </button>
-            {isFiltered && <Link href="/picks">Clear filters</Link>}
+            {isFiltered && <Link href="/picks">Clear search and filters</Link>}
           </form>
+        )}
+
+        {total > 0 && isFiltered && picks.length > 0 && (
+          <p className="progress" role="status">
+            Showing {picks.length} of {total} picks
+            {search && ` matching “${search}”`}.
+          </p>
         )}
 
         {picks.length === 0 ? (
           <div className="empty-state">
             {total === 0 ? (
               <p>
-                No picks yet. <Link href="/games">Make your first pick</Link> from this
-                week&rsquo;s games.
+                No picks yet. <Link href="/games">Make your first pick</Link>{" "}
+                from this week&rsquo;s games.
               </p>
             ) : (
               <p>
-                No picks match these filters. <Link href="/picks">Clear filters</Link> to see all{" "}
+                No picks match{search ? ` “${search}”` : " these filters"}.{" "}
+                <Link href="/picks">Clear search and filters</Link> to see all{" "}
                 {total}.
               </p>
             )}
@@ -126,7 +186,12 @@ async function PicksContent({ searchParams }: { searchParams: SearchParams }) {
                   </Link>
                 </h3>
                 <p>
-                  Week {pick.week} · You picked {pickedTeam(pick)} <ResultBadge result={pick.result} />
+                  Week {pick.week} · You picked {pickedTeam(pick)}{" "}
+                  <ResultBadge result={pick.result} />
+                </p>
+                <p className="hint">
+                  {CONFIDENCE_LABELS[pick.confidence]}
+                  {pick.note && ` · “${pick.note}”`}
                 </p>
                 <p className="hint">{formatKickoff(pick.kickoff)}</p>
               </li>

@@ -4,7 +4,8 @@ import { XMLParser } from "fast-xml-parser";
 // Reads today's NFL headlines from a public RSS feed. We only take the headline,
 // the feed's own short summary and the link, and we always link back to the source.
 
-const FEED_URL = process.env.NEWS_FEED_URL ?? "https://www.espn.com/espn/rss/nfl/news";
+const FEED_URL =
+  process.env.NEWS_FEED_URL ?? "https://www.espn.com/espn/rss/nfl/news";
 export const NEWS_SOURCE = process.env.NEWS_SOURCE_NAME ?? "ESPN";
 const MAX_HEADLINES = 6;
 
@@ -30,7 +31,9 @@ export async function fetchHeadlines(): Promise<Headline[]> {
     if (!response.ok) throw new Error(String(response.status));
     xml = await response.text();
   } catch {
-    throw new NewsFeedError("Could not load today's headlines. Try again in a minute.");
+    throw new NewsFeedError(
+      "Could not load today's headlines. Try again in a minute.",
+    );
   }
 
   let items: unknown;
@@ -50,7 +53,9 @@ export async function fetchHeadlines(): Promise<Headline[]> {
     if (headlines.length === MAX_HEADLINES) break;
   }
   if (headlines.length === 0) {
-    throw new NewsFeedError("There are no headlines in the news feed right now.");
+    throw new NewsFeedError(
+      "There are no headlines in the news feed right now.",
+    );
   }
   return headlines;
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Flash } from "@/components/flash";
 import { Loading } from "@/components/loading";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -15,7 +16,11 @@ export const maxDuration = 60;
 export const metadata: Metadata = { title: "Schedule" };
 
 // Housekeeping for the schedule, kept off the main games page so picking stays simple.
-export default function ManageSchedulePage({ searchParams }: { searchParams: SearchParams }) {
+export default function ManageSchedulePage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   return (
     <>
       <p>
@@ -26,8 +31,8 @@ export default function ManageSchedulePage({ searchParams }: { searchParams: Sea
       <section aria-labelledby="pull-heading">
         <h2 id="pull-heading">Pull the latest</h2>
         <p>
-          This adds every regular-season game and fills in the results and scores of games that
-          have been played. Your picks are not changed.
+          This adds every regular-season game and fills in the results and
+          scores of games that have been played. Your picks are not changed.
         </p>
         <PullScheduleButton />
       </section>
@@ -39,20 +44,43 @@ export default function ManageSchedulePage({ searchParams }: { searchParams: Sea
   );
 }
 
+const DONE_MESSAGES: Record<string, { kind: "ok" | "error"; text: string }> = {
+  added: { kind: "ok", text: "Game added." },
+  changed: { kind: "ok", text: "Game updated." },
+  removed: { kind: "ok", text: "Game removed, along with any pick for it." },
+  missing: {
+    kind: "error",
+    text: "That game was not removed. It no longer exists.",
+  },
+};
+
 async function ManageContent({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireUser();
-  const requestedWeek = parseWeek(first((await searchParams).week));
-  const [weeks, currentWeek] = await Promise.all([listWeeks(user.id), getCurrentWeek(user.id)]);
+  const params = await searchParams;
+  const requestedWeek = parseWeek(first(params.week));
+  const done = DONE_MESSAGES[first(params.done)];
+  const [weeks, currentWeek] = await Promise.all([
+    listWeeks(user.id),
+    getCurrentWeek(user.id),
+  ]);
   const week = requestedWeek ?? currentWeek;
   const games = week ? await listGames(user.id, week) : [];
 
   return (
     <section aria-labelledby="fix-heading">
       <h2 id="fix-heading">Fix a game by hand</h2>
+      {done && <Flash kind={done.kind}>{done.text}</Flash>}
       <p>
-        <Link href={week ? `/games/new?week=${week}` : "/games/new"}>Add a game</Link>
+        <Link href={week ? `/games/new?week=${week}` : "/games/new"}>
+          Add a game
+        </Link>
       </p>
-      <WeekNav weeks={weeks} current={week} thisWeek={currentWeek} basePath="/games/manage" />
+      <WeekNav
+        weeks={weeks}
+        current={week}
+        thisWeek={currentWeek}
+        basePath="/games/manage"
+      />
       {games.length === 0 ? (
         <div className="empty-state">
           <p>

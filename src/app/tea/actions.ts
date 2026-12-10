@@ -19,7 +19,8 @@ export async function pourTea(): Promise<TeaState> {
     const openPicks = games
       .filter((game) => game.pick && !game.winner)
       .map((game) => {
-        const picked = game.pick?.picked === "away" ? game.awayTeam : game.homeTeam;
+        const picked =
+          game.pick?.picked === "away" ? game.awayTeam : game.homeTeam;
         return `${game.awayTeam} at ${game.homeTeam}: she picked ${picked}`;
       });
 

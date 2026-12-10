@@ -140,7 +140,7 @@ legend{padding:0 var(--s-2);font:var(--t-small);font-weight:var(--w-bold)}
 .choice{display:flex;align-items:center;gap:var(--s-3);min-height:var(--tap);cursor:pointer}
 .choice input{width:var(--icon-sm);height:var(--icon-sm);margin:0;accent-color:var(--c-primary)}
 .filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s-3) var(--s-4);padding:var(--s-4);border-radius:var(--r-md);background:var(--c-surface);border:var(--bw) solid var(--c-border)}
-.filters .field{flex:1 1 160px;width:auto}
+.filters .field{flex:1 1 var(--stat-min);width:auto}
 
 /* ---------- Lists, cards and states ---------- */
 .card-list{display:flex;flex-direction:column;gap:var(--s-4);padding:0;list-style:none}
@@ -223,3 +223,38 @@ main .explain+.explain{margin-top:0}
 @keyframes steam{0%{opacity:0;transform:translateY(8px)}35%{opacity:.85}100%{opacity:0;transform:translateY(-10px)}}
 @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.brewing .steam{opacity:.6}}
+
+/* ---------- Messages after an action ---------- */
+.flash{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-3) var(--s-4);border-radius:var(--r-sm);border:var(--bw) solid currentColor;font-weight:var(--w-bold);max-width:none}
+.flash.ok{background:var(--c-successBg);color:var(--c-success)}
+.flash.error{background:var(--c-errorBg);color:var(--c-error)}
+
+/* ---------- Stats: key numbers and tables ---------- */
+.stat-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--stat-min),1fr));gap:var(--s-3);margin:0}
+.stat{display:flex;flex-direction:column;gap:var(--s-1);padding:var(--s-4);border-radius:var(--r-md);background:var(--c-surface);border:var(--bw) solid var(--c-border);box-shadow:var(--sh-1)}
+.stat>*{margin:0}
+.stat dt{font:var(--t-caption);font-weight:var(--w-caption);letter-spacing:var(--caption-track);text-transform:var(--caption-case);color:var(--c-muted)}
+.stat dd{font:var(--t-h2);font-weight:var(--w-h2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat dd.stat-words{font:var(--t-h3);font-weight:var(--w-h3)}
+.table-wrap{overflow-x:auto;border-radius:var(--r-md);background:var(--c-surface);border:var(--bw) solid var(--c-border)}
+table.data{width:100%;border-collapse:collapse;font:var(--t-small);font-variant-numeric:tabular-nums}
+table.data th,table.data td{padding:var(--s-3) var(--s-4);text-align:right;border-bottom:var(--bw) solid var(--c-border)}
+table.data th:first-child{text-align:left}
+table.data thead th{font:var(--t-caption);font-weight:var(--w-caption);letter-spacing:var(--caption-track);text-transform:var(--caption-case);color:var(--c-muted);background:var(--c-sunken)}
+table.data tbody th{font-weight:var(--w-bold)}
+table.data tbody tr:last-child>*{border-bottom:0}
+
+/* ---------- Activity history ---------- */
+.activity{padding:0;list-style:none}
+.entry-title{font:var(--t-h3);font-weight:var(--w-h3)}
+
+/* ---------- Phone header: name and account on one row, sections on a scrolling row below ---------- */
+.site-header nav a{white-space:nowrap}
+@media (max-width:640px){
+  .site-header{gap:0 var(--s-2)}
+  .site-header .main-nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}
+  .site-header .account>span{display:none}
+  .theme-toggle{padding:0 var(--s-2)}
+  .site-header nav a{padding:0 var(--s-2)}
+  table.data th,table.data td{padding:var(--s-2)}
+}

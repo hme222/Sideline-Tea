@@ -36,9 +36,10 @@ async function HeaderLinks() {
 
   return (
     <>
-      <nav aria-label="Main">
+      <nav aria-label="Main" className="main-nav">
         <NavLink href="/games">Games</NavLink>
         <NavLink href="/picks">My picks</NavLink>
+        <NavLink href="/stats">My stats</NavLink>
         <NavLink href="/tea">Today&rsquo;s tea</NavLink>
       </nav>
       <div className="account">

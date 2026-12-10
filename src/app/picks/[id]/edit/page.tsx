@@ -49,7 +49,8 @@ async function EditPickContent({ params }: { params: Params }) {
         <Link href={`/picks/${pick.id}`}>Back to the pick</Link>
       </p>
       <p>
-        {pick.awayTeam} at {pick.homeTeam} · Week {pick.week} · {formatKickoff(pick.kickoff)}
+        {pick.awayTeam} at {pick.homeTeam} · Week {pick.week} ·{" "}
+        {formatKickoff(pick.kickoff)}
       </p>
       <section>
         <PickForm

@@ -14,7 +14,9 @@ const partsFormatter = new Intl.DateTimeFormat("en-US", {
 });
 
 function easternParts(date: Date): Record<string, string> {
-  return Object.fromEntries(partsFormatter.formatToParts(date).map((p) => [p.type, p.value]));
+  return Object.fromEntries(
+    partsFormatter.formatToParts(date).map((p) => [p.type, p.value]),
+  );
 }
 
 /** How far Eastern time is from UTC at this moment, in milliseconds (negative). */
@@ -66,4 +68,19 @@ const todayFormatter = new Intl.DateTimeFormat("en-US", {
 /** "Wednesday, December 9", in Eastern time, the clock the NFL schedule runs on. */
 export function formatToday(date: Date): string {
   return todayFormatter.format(date);
+}
+
+const momentFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: EASTERN,
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
+/** "Wed, Dec 9, 4:12:07 PM ET": the exact moment something happened, for the activity history. */
+export function formatMoment(date: Date): string {
+  return `${momentFormatter.format(date)} ET`;
 }

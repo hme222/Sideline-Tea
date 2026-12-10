@@ -17,7 +17,7 @@ Working name. Change it in `src/lib/terms.ts`.
 
 **Fill this in with a real person.** Working assumption: a woman in her twenties or thirties who is around football socially (a partner, an office, a group chat, a Sunday watch party) and sits it out. She is smart and new to football, and wants to join the conversation without studying for it.
 
-## What it does (MVP)
+## What it does
 
 - **Front door:** signed-out visitors see the promise, the way in, three steps and a sample of the tea, in about one phone screen.
 - **One question at a time:** signed in, the games page asks "Who wins?" with two large team buttons. One tap saves the pick; confidence and a note can be added after. The schedule is pulled at sign-up, so the first question is waiting.
@@ -27,6 +27,14 @@ Working name. Change it in `src/lib/terms.ts`.
 - **Filters:** by week and by result, kept in the URL (for example `/picks?week=14&result=right`).
 - **Today's tea:** Claude rewrites the day's real headlines: what happened, what it means between the lines, and whether it touches one of your picks. Every item links to the original story.
 - **Sign-in:** each user sees only her own games and picks.
+
+### Added in v2
+
+- **My stats (dashboard):** record, percent right, picks made and current streak; how picks turned out at each confidence level; a week-by-week table; the team picked most. Every number is counted from the picks on each page load. In the main navigation.
+- **Search and sorting:** on My picks, search by team name, abbreviation or words from a note, and sort five ways. Search and sort live in the URL next to the filters (for example `/picks?q=bills&sort=sure`).
+- **Activity history:** a dated log of every pick made, changed or removed, newest first, 25 to a page. Each line is written by the same database statement that changes the pick. Linked from My picks and My stats.
+- **Today and the current week:** the games page shows today's date and which NFL week it is, worked out from the schedule.
+- **Clear outcomes:** every save, change and removal says whether it worked. Removing a pick or a game asks for confirmation first.
 
 ## Design principles: built for women without talking down
 
@@ -55,15 +63,14 @@ The design system is called **Pixie Collage**. `/design-system` is its style gui
 
 | Later | What |
 |---|---|
-| Next (v1) | Finish v1 checks on real data: every screen on a phone and a desktop, light and dark, with the keyboard only. |
 | v2 candidates | Playoff games through the Super Bowl (the one football event non-fans attend, so the best moment to win new users) |
 | v2 candidates | A share card for the group chat; asking "whose team is on at your place?" so the tea can lead with it |
-| v2 candidates | A dashboard of her own record (for example how often "certain" picks are right), CSV export, search, activity history |
+| v2 candidates | CSV export of picks |
 | Future version | Leagues: playing against friends, with shared standings. Invite-only, no public profiles, with block and mute from day one. |
 | Future version | Player conduct information, from a sourced public record with links. Never written by AI from memory, and league discipline or court outcomes rather than arrests alone. |
 | Long-term vision | A full fantasy football app that replaces the ESPN app: drafts, rosters, live scoring |
 
-Known limits: regular season only (weeks 1 to 18), no playoffs. Results arrive when you pull the schedule, not live. The tea is written fresh each time and is not saved.
+Known limits: the activity history covers picks, not edits to the schedule. Regular season only (weeks 1 to 18), no playoffs. Results arrive when you pull the schedule, not live. The tea is written fresh each time and is not saved.
 
 ## Run it
 
@@ -76,7 +83,12 @@ Known limits: regular season only (weeks 1 to 18), no playoffs. Results arrive w
 3. Create the tables: `npm run db:setup`
 4. Start the app: `npm run dev`, then open http://localhost:3000
 
-If you ran `db:setup` on the earlier leagues version, `npm run db:drop-old` removes its three unused tables (and any leagues you entered).
+Run `npm run db:setup` again after pulling new code. It is safe to repeat and adds any new tables (v2 added `activity`).
+
+### Test data (50+ records)
+
+- `npm run db:seed` builds a separate demo account with its own 72-game schedule, 60 picks and a matching history, and prints its sign-in details once. Running it again rebuilds that account.
+- `npm run db:seed -- you@example.com` adds a made-up pick to every game on an existing account that has none. It never deletes anything.
 
 `.env.local` is ignored by git. Never commit it.
 
@@ -84,7 +96,7 @@ If you ran `db:setup` on the earlier leagues version, `npm run db:drop-old` remo
 
 | Folder | What it holds |
 |---|---|
-| `src/data/` | Every database read and write. Pages never query the database directly. |
+| `src/data/` | Every database read and write, including the stats counts and the activity log. Pages never query the database directly. |
 | `src/lib/schedule-feed.ts` | Pulls the schedule and results from API Ninjas |
 | `src/lib/news.ts`, `src/lib/tea.ts` | Reads the news feed; asks Claude to write the tea (server only) |
 | `src/lib/terms.ts` | Plain-language explanations for each football term |
@@ -93,6 +105,9 @@ If you ran `db:setup` on the earlier leagues version, `npm run db:drop-old` remo
 | `src/app/` | Pages and form actions |
 | `src/components/` | Shared pieces: header, form fields, term explainer, confirm-before-delete |
 | `db/schema.sql` | Table definitions |
+| `scripts/seed.mjs` | Test data: the demo account, or picks for an existing account |
+| `public/tokens.css`, `public/ui.css` | The design tokens, and the shared components that read them |
+| `TESTING.md` | The test cases for each v2 feature and their results |
 
 ## Outside services and their terms
 

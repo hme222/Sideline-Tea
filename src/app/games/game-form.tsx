@@ -25,7 +25,10 @@ type GameFormProps = {
 };
 
 export function GameForm({ initialValues }: GameFormProps) {
-  const [state, formAction, pending] = useActionState(saveGame, formStateWith(initialValues));
+  const [state, formAction, pending] = useActionState(
+    saveGame,
+    formStateWith(initialValues),
+  );
   const isEdit = Boolean(initialValues.id);
 
   return (

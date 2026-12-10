@@ -10,7 +10,9 @@ const SEVEN_DAYS_IN_SECONDS = 60 * 60 * 24 * 7;
 function getKey(): Uint8Array {
   const secret = process.env.SESSION_SECRET;
   if (!secret || secret.length < 32) {
-    throw new Error("SESSION_SECRET must be set in .env.local and be at least 32 characters.");
+    throw new Error(
+      "SESSION_SECRET must be set in .env.local and be at least 32 characters.",
+    );
   }
   return new TextEncoder().encode(secret);
 }
@@ -41,7 +43,9 @@ export async function getSessionUserId(): Promise<string | null> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, getKey(), { algorithms: ["HS256"] });
+    const { payload } = await jwtVerify(token, getKey(), {
+      algorithms: ["HS256"],
+    });
     return payload.sub ?? null;
   } catch {
     return null; // expired or tampered with

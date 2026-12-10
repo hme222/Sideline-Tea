@@ -1,6 +1,11 @@
 "use client"; // Error boundaries must be Client Components
 
-export default function ErrorPage({ retry }: { error: unknown; retry: () => void }) {
+export default function ErrorPage({
+  retry,
+}: {
+  error: unknown;
+  retry: () => void;
+}) {
   return (
     <div className="error-state" role="alert">
       <h1>Something went wrong</h1>

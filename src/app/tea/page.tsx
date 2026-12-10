@@ -15,12 +15,14 @@ export default function TeaPage() {
     <>
       <h1>Today&rsquo;s tea</h1>
       <p>
-        Real NFL headlines, rewritten for people who did not grow up watching football: what
-        happened, what it means, and whether it touches one of your picks.
+        Real NFL headlines, rewritten for people who did not grow up watching
+        football: what happened, what it means, and whether it touches one of
+        your picks.
       </p>
       <p className="hint">
-        Written by AI from today&rsquo;s {NEWS_SOURCE} headlines. &ldquo;Between the lines&rdquo;
-        is a read, not reporting. Follow the source link for the full story.
+        Written by AI from today&rsquo;s {NEWS_SOURCE} headlines. &ldquo;Between
+        the lines&rdquo; is a read, not reporting. Follow the source link for
+        the full story.
       </p>
       <Suspense fallback={<Loading label="Loading…" />}>
         <TeaContent />

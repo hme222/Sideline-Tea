@@ -55,17 +55,23 @@ function text(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
-export async function writeTea(headlines: Headline[], openPicks: string[]): Promise<TeaItem[]> {
+export async function writeTea(
+  headlines: Headline[],
+  openPicks: string[],
+): Promise<TeaItem[]> {
   if (!process.env.ANTHROPIC_API_KEY) {
     // The fix is for whoever runs the site, so the detail goes to the server log, not the page.
-    console.error("Today's tea is off: ANTHROPIC_API_KEY is not set (add it to .env.local or the host's settings).");
+    console.error(
+      "Today's tea is off: ANTHROPIC_API_KEY is not set (add it to .env.local or the host's settings).",
+    );
     throw new TeaError("Today's tea is not set up yet. Check back soon.");
   }
 
   const newsBlock = headlines
     .map((h, i) => `${i + 1}. ${h.title}\n   ${h.summary || "(no summary)"}`)
     .join("\n");
-  const picksBlock = openPicks.length > 0 ? openPicks.join("\n") : "(no open picks this week)";
+  const picksBlock =
+    openPicks.length > 0 ? openPicks.join("\n") : "(no open picks this week)";
 
   let reply: string;
   try {
@@ -85,21 +91,30 @@ export async function writeTea(headlines: Headline[], openPicks: string[]): Prom
       .map((block) => (block.type === "text" ? block.text : ""))
       .join("");
   } catch (error) {
-    console.error("Claude request failed:", error instanceof Error ? error.message : error);
-    throw new TeaError("The tea could not be written just now. Try again in a minute.");
+    console.error(
+      "Claude request failed:",
+      error instanceof Error ? error.message : error,
+    );
+    throw new TeaError(
+      "The tea could not be written just now. Try again in a minute.",
+    );
   }
 
   let parsed: unknown;
   try {
     // Be forgiving if the reply is wrapped in code fences or extra words.
-    parsed = JSON.parse(reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1));
+    parsed = JSON.parse(
+      reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1),
+    );
   } catch {
     throw new TeaError("The tea came back garbled. Try again.");
   }
 
   const rawItems = (parsed as { items?: unknown })?.items;
   const items: TeaItem[] = [];
-  for (const raw of Array.isArray(rawItems) ? (rawItems as Record<string, unknown>[]) : []) {
+  for (const raw of Array.isArray(rawItems)
+    ? (rawItems as Record<string, unknown>[])
+    : []) {
     const source = headlines[Number(raw.n) - 1];
     const headline = text(raw.headline, 140);
     const whatHappened = text(raw.whatHappened, 500);
@@ -116,6 +131,7 @@ export async function writeTea(headlines: Headline[], openPicks: string[]): Prom
       sourceLink: source.link,
     });
   }
-  if (items.length === 0) throw new TeaError("The tea came back empty. Try again.");
+  if (items.length === 0)
+    throw new TeaError("The tea came back empty. Try again.");
   return items;
 }

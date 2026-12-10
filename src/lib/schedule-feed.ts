@@ -7,7 +7,8 @@ import { MAX_WEEK } from "./params";
 // The free plan covers the current season and is for non-commercial use.
 
 const FEED_URL =
-  process.env.SPORTS_API_URL ?? "https://api.api-ninjas.com/v1/americanfootballgames";
+  process.env.SPORTS_API_URL ??
+  "https://api.api-ninjas.com/v1/americanfootballgames";
 const PAGE_SIZE = 50; // fixed on the free plan
 const MAX_PAGES = 8; // a regular season is 272 games
 
@@ -26,7 +27,8 @@ type FeedGame = {
 
 export class ScheduleFeedError extends Error {}
 
-const NOT_CONNECTED = "The schedule is not connected yet. You can still add games by hand.";
+const NOT_CONNECTED =
+  "The schedule is not connected yet. You can still add games by hand.";
 
 export type FeedResult = GameInput & {
   externalId: string;
@@ -36,14 +38,18 @@ export type FeedResult = GameInput & {
 
 /** A whole, non-negative score, or null (the free plan sends a text notice for live games). */
 function toScore(value: unknown): number | null {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
+  return typeof value === "number" && Number.isInteger(value) && value >= 0
+    ? value
+    : null;
 }
 
 export async function fetchRegularSeason(): Promise<FeedResult[]> {
   const apiKey = process.env.SPORTS_API_KEY;
   if (!apiKey) {
     // The fix is for whoever runs the site, so the detail goes to the server log, not the page.
-    console.error("Schedule pull is off: SPORTS_API_KEY is not set (add it to .env.local or the host's settings).");
+    console.error(
+      "Schedule pull is off: SPORTS_API_KEY is not set (add it to .env.local or the host's settings).",
+    );
     throw new ScheduleFeedError(NOT_CONNECTED);
   }
 
@@ -60,16 +66,22 @@ export async function fetchRegularSeason(): Promise<FeedResult[]> {
         signal: AbortSignal.timeout(15000),
       });
     } catch {
-      throw new ScheduleFeedError("Could not reach the schedule service. Try again in a minute.");
+      throw new ScheduleFeedError(
+        "Could not reach the schedule service. Try again in a minute.",
+      );
     }
     if (response.status === 401 || response.status === 403) {
-      console.error(`Schedule pull failed: the service rejected SPORTS_API_KEY (${response.status}).`);
+      console.error(
+        `Schedule pull failed: the service rejected SPORTS_API_KEY (${response.status}).`,
+      );
       throw new ScheduleFeedError(NOT_CONNECTED);
     }
     if (!response.ok) {
       // The service explains itself in the body (bad key, plan limit, bad parameter).
       const reason = await readErrorReason(response);
-      console.error(`Schedule pull failed: ${response.status}${reason ? ` ${reason}` : ""}`);
+      console.error(
+        `Schedule pull failed: ${response.status}${reason ? ` ${reason}` : ""}`,
+      );
       // A wrong key comes back as a 400 with this reason, not as a 401.
       if (/api key/i.test(reason)) throw new ScheduleFeedError(NOT_CONNECTED);
       throw new ScheduleFeedError(
@@ -79,7 +91,9 @@ export async function fetchRegularSeason(): Promise<FeedResult[]> {
 
     const pageOfGames = (await response.json()) as unknown;
     if (!Array.isArray(pageOfGames)) {
-      throw new ScheduleFeedError("The schedule service sent something unexpected.");
+      throw new ScheduleFeedError(
+        "The schedule service sent something unexpected.",
+      );
     }
     for (const raw of pageOfGames as FeedGame[]) {
       const game = toGameInput(raw);
@@ -102,8 +116,11 @@ async function readErrorReason(response: Response): Promise<string> {
   try {
     const text = (await response.text()).trim();
     const parsed = JSON.parse(text) as { error?: unknown; message?: unknown };
-    const reason = typeof parsed.error === "string" ? parsed.error : parsed.message;
-    return typeof reason === "string" ? reason.slice(0, 160).replace(/\.$/, "") : "";
+    const reason =
+      typeof parsed.error === "string" ? parsed.error : parsed.message;
+    return typeof reason === "string"
+      ? reason.slice(0, 160).replace(/\.$/, "")
+      : "";
   } catch {
     return "";
   }
@@ -133,7 +150,8 @@ function toGameInput(raw: FeedGame): FeedResult | null {
   let winner: GameInput["winner"] = null;
   if (raw.status === "final") {
     if (raw.winner && raw.winner === raw.home_team.team_id) winner = "home";
-    else if (raw.winner && raw.winner === raw.away_team.team_id) winner = "away";
+    else if (raw.winner && raw.winner === raw.away_team.team_id)
+      winner = "away";
     else winner = "tie";
   }
 

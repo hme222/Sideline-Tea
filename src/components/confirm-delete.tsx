@@ -9,7 +9,13 @@ type ConfirmDeleteProps = {
   id: string;
 };
 
-export function ConfirmDelete({ label, warning, confirmLabel, action, id }: ConfirmDeleteProps) {
+export function ConfirmDelete({
+  label,
+  warning,
+  confirmLabel,
+  action,
+  id,
+}: ConfirmDeleteProps) {
   return (
     <details className="confirm">
       <summary>{label}</summary>

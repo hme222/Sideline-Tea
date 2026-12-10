@@ -9,7 +9,14 @@ type SelectFieldProps = {
   error?: string;
 };
 
-export function SelectField({ label, name, options, defaultValue, hint, error }: SelectFieldProps) {
+export function SelectField({
+  label,
+  name,
+  options,
+  defaultValue,
+  hint,
+  error,
+}: SelectFieldProps) {
   const hintId = hint ? `${name}-hint` : undefined;
   const errorId = error ? `${name}-error` : undefined;
 
@@ -23,7 +30,9 @@ export function SelectField({ label, name, options, defaultValue, hint, error }:
         key={defaultValue}
         defaultValue={defaultValue}
         aria-invalid={error ? true : undefined}
-        aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
+        aria-describedby={
+          [hintId, errorId].filter(Boolean).join(" ") || undefined
+        }
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

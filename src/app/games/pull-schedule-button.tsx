@@ -13,7 +13,11 @@ export function PullScheduleButton() {
       <button type="submit" className="btn primary" disabled={pending}>
         {pending ? "Pulling the schedule…" : "Pull the schedule"}
       </button>
-      <p role="status" aria-live="polite" className={state.ok ? "hint" : "field-error"}>
+      <p
+        role="status"
+        aria-live="polite"
+        className={state.ok ? "hint" : "field-error"}
+      >
         {state.message}
       </p>
     </form>
