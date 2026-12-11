@@ -1,6 +1,9 @@
-import Link from "next/link";
+"use client";
 
-// Links to each week. The week lives in the URL (?week=14) so it can be bookmarked.
+import Link from "next/link";
+import { useEffect, useRef } from "react";
+
+// Links to each week, in a strip that scrolls sideways on a phone. The week lives in the URL (?week=14) so it can be bookmarked.
 export function WeekNav({
   weeks,
   current,
@@ -14,10 +17,21 @@ export function WeekNav({
   thisWeek?: number | null;
   basePath: string;
 }) {
+  const list = useRef<HTMLUListElement>(null);
+
+  // On a phone the weeks scroll sideways, so start with the week being shown in view.
+  useEffect(() => {
+    const strip = list.current;
+    const here = strip?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!strip || !here) return;
+    strip.scrollLeft =
+      here.offsetLeft - strip.clientWidth / 2 + here.offsetWidth / 2;
+  }, [current]);
+
   if (weeks.length === 0) return null;
   return (
     <nav aria-label="Weeks">
-      <ul className="week-nav">
+      <ul className="week-nav" ref={list}>
         {weeks.map((week) => (
           <li key={week}>
             <Link

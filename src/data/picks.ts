@@ -113,6 +113,8 @@ export type PickFilters = {
   /** Free text matched against either team's name or abbreviation, and her note. */
   search?: string | null;
   sort?: PickSort;
+  /** Which page of the list, starting at 1. */
+  page?: number;
 };
 
 /** Makes typed text safe inside LIKE: % and _ match themselves instead of acting as wildcards. */
@@ -120,26 +122,50 @@ function likePattern(text: string): string {
   return `%${text.replace(/[\\%_]/g, "\\$&")}%`;
 }
 
+/** How many picks one page of the list shows. A phone screen is short; fifty cards in a row is a long scroll. */
+export const PICKS_PER_PAGE = 20;
+
+export type PickPage = {
+  picks: Pick[];
+  /** How many picks match the filters, across every page. */
+  matching: number;
+  /** The page shown, 1 or more. A page number past the end shows the last page. */
+  page: number;
+  pageCount: number;
+};
+
 export async function listPicks(
   userId: string,
   filters: PickFilters = {},
-): Promise<Pick[]> {
+): Promise<PickPage> {
   const search = filters.search?.trim()
     ? likePattern(filters.search.trim())
     : null;
-  const rows = await query<PickRow>(
-    `${PICK_SELECT}
+  const where = `
      WHERE p.user_id = $1
        AND ($2::int IS NULL OR g.week = $2)
        AND ($3::text IS NULL OR ${RESULT_SQL} = $3)
        AND ($4::text IS NULL
             OR g.away_team ILIKE $4 OR g.home_team ILIKE $4
             OR g.away_abbr ILIKE $4 OR g.home_abbr ILIKE $4
-            OR p.note ILIKE $4)
-     ORDER BY ${PICK_SORTS[filters.sort ?? "recent"].sql}`,
-    [userId, filters.week ?? null, filters.result ?? null, search],
+            OR p.note ILIKE $4)`;
+  const args = [userId, filters.week ?? null, filters.result ?? null, search];
+
+  const counted = await query<{ count: number }>(
+    `SELECT COUNT(*)::int AS count FROM picks p JOIN games g ON g.id = p.game_id ${where}`,
+    args,
   );
-  return rows.map(toPick);
+  const matching = counted[0].count;
+  const pageCount = Math.max(1, Math.ceil(matching / PICKS_PER_PAGE));
+  const page = Math.min(Math.max(1, Math.floor(filters.page ?? 1)), pageCount);
+
+  const rows = await query<PickRow>(
+    `${PICK_SELECT} ${where}
+     ORDER BY ${PICK_SORTS[filters.sort ?? "recent"].sql}
+     LIMIT $5 OFFSET $6`,
+    [...args, PICKS_PER_PAGE, (page - 1) * PICKS_PER_PAGE],
+  );
+  return { picks: rows.map(toPick), matching, page, pageCount };
 }
 
 export async function getPick(

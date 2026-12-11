@@ -38,8 +38,8 @@ async function TeaContent() {
   const user = await requireUser();
   return (
     <>
-      <TeamForm current={user.favoriteTeam} />
       <TeaPanel sourceName={NEWS_SOURCE} />
+      <TeamForm current={user.favoriteTeam} />
     </>
   );
 }

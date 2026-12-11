@@ -12,6 +12,7 @@ import {
   countPicks,
   getRecord,
   listPicks,
+  PICKS_PER_PAGE,
   pickedTeam,
   PICK_RESULTS,
   PICK_SORTS,
@@ -62,15 +63,33 @@ async function PicksContent({ searchParams }: { searchParams: SearchParams }) {
   const sort: PickSort = Object.hasOwn(PICK_SORTS, sortParam)
     ? (sortParam as PickSort)
     : "recent";
+  const requestedPage = /^\d{1,4}$/.test(first(params.page))
+    ? Number(first(params.page))
+    : 1;
   const isFiltered = week !== null || result !== null || search !== "";
   const removed = first(params.done) === "removed";
 
-  const [picks, total, record, weeks] = await Promise.all([
-    listPicks(user.id, { week, result, search, sort }),
-    countPicks(user.id),
-    getRecord(user.id, week),
-    listWeeks(user.id),
-  ]);
+  const [{ picks, matching, page, pageCount }, total, record, weeks] =
+    await Promise.all([
+      listPicks(user.id, { week, result, search, sort, page: requestedPage }),
+      countPicks(user.id),
+      getRecord(user.id, week),
+      listWeeks(user.id),
+    ]);
+
+  const from = (page - 1) * PICKS_PER_PAGE + 1;
+  const to = from + picks.length - 1;
+  /** A link to another page of this same search, filter and sort. */
+  const pageHref = (target: number) => {
+    const query = new URLSearchParams();
+    if (week) query.set("week", String(week));
+    if (result) query.set("result", result);
+    if (search) query.set("q", search);
+    if (sort !== "recent") query.set("sort", sort);
+    if (target > 1) query.set("page", String(target));
+    const text = query.toString();
+    return text ? `/picks?${text}` : "/picks";
+  };
 
   const decided = record.right + record.wrong;
   const winRate =
@@ -155,10 +174,13 @@ async function PicksContent({ searchParams }: { searchParams: SearchParams }) {
           </form>
         )}
 
-        {total > 0 && isFiltered && picks.length > 0 && (
+        {total > 0 && (isFiltered || pageCount > 1) && picks.length > 0 && (
           <p className="progress" role="status">
-            Showing {picks.length} of {total} picks
-            {search && ` matching “${search}”`}.
+            {pageCount > 1
+              ? `Showing ${from}–${to} of ${matching} picks`
+              : `Showing ${picks.length} of ${total} picks`}
+            {search && ` matching “${search}”`}
+            {pageCount > 1 && isFiltered && ` (${total} in all)`}.
           </p>
         )}
 
@@ -191,13 +213,36 @@ async function PicksContent({ searchParams }: { searchParams: SearchParams }) {
                   <ResultBadge result={pick.result} />
                 </p>
                 <p className="hint">
-                  {CONFIDENCE_LABELS[pick.confidence]}
-                  {pick.note && ` · “${pick.note}”`}
+                  {CONFIDENCE_LABELS[pick.confidence]} ·{" "}
+                  {formatKickoff(pick.kickoff)}
                 </p>
-                <p className="hint">{formatKickoff(pick.kickoff)}</p>
+                {pick.note && <p className="hint">“{pick.note}”</p>}
               </li>
             ))}
           </ul>
+        )}
+
+        {pageCount > 1 && (
+          <nav aria-label="Pages of picks" className="pager">
+            {page > 1 ? (
+              <Link href={pageHref(page - 1)} rel="prev">
+                Previous 20
+              </Link>
+            ) : (
+              <span aria-hidden="true" />
+            )}
+            <span>
+              Page {page} of {pageCount}
+            </span>
+            {page < pageCount ? (
+              <Link href={pageHref(page + 1)} rel="next">
+                Next{" "}
+                {Math.min(PICKS_PER_PAGE, matching - page * PICKS_PER_PAGE)}
+              </Link>
+            ) : (
+              <span aria-hidden="true" />
+            )}
+          </nav>
         )}
       </section>
     </>

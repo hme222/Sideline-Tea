@@ -26,6 +26,8 @@ Meet **Maya**, a persona (a composite built from the brief, not an interview). S
 ## What it does
 
 - **Front door:** signed-out visitors see the promise, the way in, three steps and a sample of the tea, in about one phone screen.
+- **Phone first:** the layout is built for a phone and widened for bigger screens (the stylesheet uses only `min-width` media queries). Signed in, the four places (This week, The tea, My season, Settings) are a tab bar along the bottom where a thumb reaches; on a wide screen they move into the header. The week links are one sideways-scrolling strip, "My picks" shows 20 at a time with Previous and Next, and the "Who wins?" question is the first thing on the games page.
+- **Settings:** her name and email, a Sign out button, a way back to the primer (and to the welcome card if she hid it), and the link to the design system style guide.
 - **One question at a time:** signed in, the games page asks "Who wins?" with two large team buttons. One tap saves the pick; confidence and a note can be added after. The schedule is pulled at sign-up, so the first question is waiting.
 - **Games:** the NFL regular-season schedule by week, pulled from a schedule service or added by hand. Each game shows both teams' win-loss records and, once played, the final score. A count shows how many of the week's games you have picked.
 - **Picks:** choose a winner for each game with a confidence level and a note. Change or remove a pick until kickoff; after that it is locked.
@@ -65,7 +67,7 @@ These are the rules the app holds itself to. Use them to explain design choices 
 
 ## Design system
 
-The design system is called **Pixie Collage**. `/design-system` is its style guide: palette, contrast ratios, type scale, spacing, radius and shadow tokens, and every component in each state, in light and dark.
+The design system is called **Pixie Collage**. `/design-system` is its style guide (linked from Settings, and reachable by that address without signing in): palette, contrast ratios, type scale, spacing, radius and shadow tokens, and every component in each state, in light and dark.
 
 - **One tokens file:** `public/tokens.css` holds every color, font, size, space, radius and shadow, with a light and a dark value for every color.
 - **One shared stylesheet:** `public/ui.css` holds the components and page layout. It contains no raw colors; it only reads variables from `tokens.css`.
@@ -125,6 +127,7 @@ The app has no "forgot password" page. `npm run db:set-password -- you@example.c
 | `src/lib/terms.ts` | Plain-language explanations for each football term |
 | `src/lib/milestones.ts`, `src/lib/undo.ts` | The rules for small wins; how long a pick can be undone |
 | `src/app/start/` | The "Football in 60 seconds" primer and its "Not now" action |
+| `src/app/settings/` | Settings page and the "show the welcome card again" action |
 | `src/lib/session.ts`, `src/lib/auth.ts` | The sign-in cookie and the "who is signed in" check |
 | `src/lib/time.ts` | Kickoff times: entered and shown in US Eastern, stored as exact moments |
 | `src/app/` | Pages and form actions |

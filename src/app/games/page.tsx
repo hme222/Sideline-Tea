@@ -42,12 +42,6 @@ export default function GamesPage({
     <>
       <h1>This week&rsquo;s games</h1>
       <p>Pick who you think wins each game before it kicks off.</p>
-      <Explain term="pickem" />
-      <Explain term="homeAway" />
-      <Explain term="teamRecord" />
-      <p className="hint">
-        New to this? <Link href="/start">Football in 60 seconds</Link>.
-      </p>
 
       <Suspense fallback={<Loading label="Loading games…" />}>
         <GamesContent searchParams={searchParams} />
@@ -91,7 +85,7 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
         <h2 id="primer-heading">New to football?</h2>
         <p>
           <Link href="/start">Football in 60 seconds</Link> covers what you need
-          to make your first pick. Or just start below.
+          to make your first pick.
         </p>
         <form action={dismissPrimer}>
           <button type="submit" className="btn secondary">
@@ -145,44 +139,11 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <p className="today">
-        <span className="eyebrow">Today</span>
-        <strong>{formatToday(new Date())}</strong>
-        {currentWeek && <span>Week {currentWeek} of the NFL season</span>}
-      </p>
-      {primer}
-      {countdown && nextKickoff && week && (
-        <p className="reminder">
-          First kickoff of week {week} in <strong>{countdown}</strong> (
-          {formatKickoff(nextKickoff.kickoff)}).{" "}
-          <a href={`/games/reminder?week=${week}`}>
-            Add it to my calendar
-            <span className="visually-hidden">
-              {" "}
-              (downloads a calendar file)
-            </span>
-          </a>
-        </p>
-      )}
       {currentWeek && week !== currentWeek && (
         <p>
           You are looking at week {week}.{" "}
           <Link href="/games">Go to this week (week {currentWeek})</Link>.
         </p>
-      )}
-
-      {recapWeek && recapRecord && week === currentWeek && !justPicked && (
-        <section aria-labelledby="recap-heading" className="card notice">
-          <h2 id="recap-heading">Your week {recapWeek} recap is ready</h2>
-          <p>
-            You went {recapRecord.right}-{recapRecord.wrong}
-            {recapRecord.ties > 0 && `-${recapRecord.ties}`}.{" "}
-            <Link href={`/recap?week=${recapWeek}`}>
-              See how it went, and what to say about it
-            </Link>
-            .
-          </p>
-        </section>
       )}
 
       {undo === "done" && (
@@ -294,6 +255,40 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
         </section>
       )}
 
+      {primer}
+      {recapWeek && recapRecord && week === currentWeek && !justPicked && (
+        <section aria-labelledby="recap-heading" className="card notice">
+          <h2 id="recap-heading">Your week {recapWeek} recap is ready</h2>
+          <p>
+            You went {recapRecord.right}-{recapRecord.wrong}
+            {recapRecord.ties > 0 && `-${recapRecord.ties}`}.{" "}
+            <Link href={`/recap?week=${recapWeek}`}>
+              See how it went, and what to say about it
+            </Link>
+            .
+          </p>
+        </section>
+      )}
+
+      <p className="today">
+        <span className="eyebrow">Today</span>
+        <strong>{formatToday(new Date())}</strong>
+        {currentWeek && <span>Week {currentWeek} of the NFL season</span>}
+      </p>
+      {countdown && nextKickoff && week && (
+        <p className="reminder">
+          First kickoff of week {week} in <strong>{countdown}</strong> (
+          {formatKickoff(nextKickoff.kickoff)}).{" "}
+          <a href={`/games/reminder?week=${week}`}>
+            Add it to my calendar
+            <span className="visually-hidden">
+              {" "}
+              (downloads a calendar file)
+            </span>
+          </a>
+        </p>
+      )}
+
       <WeekNav
         weeks={weeks}
         current={week}
@@ -336,6 +331,16 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
             </ul>
           </>
         )}
+      </section>
+
+      <section aria-labelledby="terms-heading">
+        <h2 id="terms-heading">New to this?</h2>
+        <Explain term="pickem" />
+        <Explain term="homeAway" />
+        <Explain term="teamRecord" />
+        <p>
+          <Link href="/start">Football in 60 seconds</Link> covers the basics.
+        </p>
       </section>
 
       <p>

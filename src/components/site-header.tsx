@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { signOut } from "@/app/auth-actions";
 import { getOptionalUser } from "@/lib/auth";
 import { APP_NAME } from "@/lib/terms";
 import { NavLink } from "./nav-link";
@@ -29,32 +28,27 @@ async function HeaderLinks() {
     return (
       <nav aria-label="Account" className="account">
         <NavLink href="/sign-in">Sign in</NavLink>
-        <NavLink href="/sign-up">Create account</NavLink>
+        <span className="only-wide">
+          <NavLink href="/sign-up">Create account</NavLink>
+        </span>
       </nav>
     );
   }
 
+  // On a phone this is the tab bar along the bottom, where a thumb reaches. On a wide screen it
+  // is the row in the header. Four places, by the moment she is in: deciding, catching up,
+  // looking back, and the quiet settings.
   return (
-    <>
-      <nav aria-label="Main" className="main-nav">
-        {/* Three sections, by the moment she is in: deciding, catching up, looking back. */}
-        <NavLink href="/games">This week</NavLink>
-        <NavLink href="/tea">The tea</NavLink>
-        <NavLink
-          href="/season"
-          alsoFor={["/picks", "/stats", "/recap", "/history"]}
-        >
-          My season
-        </NavLink>
-      </nav>
-      <div className="account">
-        <span>Hi, {user.displayName}</span>
-        <form action={signOut}>
-          <button type="submit" className="link-button">
-            Sign out
-          </button>
-        </form>
-      </div>
-    </>
+    <nav aria-label="Main" className="main-nav">
+      <NavLink href="/games">This week</NavLink>
+      <NavLink href="/tea">The tea</NavLink>
+      <NavLink
+        href="/season"
+        alsoFor={["/picks", "/stats", "/recap", "/history"]}
+      >
+        My season
+      </NavLink>
+      <NavLink href="/settings">Settings</NavLink>
+    </nav>
   );
 }

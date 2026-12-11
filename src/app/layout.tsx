@@ -27,10 +27,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <SiteHeader />
         <main>{children}</main>
-        <footer className="site-footer">
-          {/* A plain link on purpose: the style guide is a static page, not an app route. */}
-          <a href="/design-system">Design system</a>
-        </footer>
       </body>
     </html>
   );

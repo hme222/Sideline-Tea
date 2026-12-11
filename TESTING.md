@@ -23,22 +23,26 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 
 | # | Case | Result |
 |---|---|---|
-| 1 | With no search, every pick is listed | Pass |
-| 2 | Search 'bills' returns exactly the picks in Bills games | Pass |
-| 3 | Search ignores upper and lower case ('BiLLs' gives the same list) | Pass |
-| 4 | Search matches a team abbreviation ('KC') | Pass |
-| 5 | Search matches words from a note | Pass |
-| 6 | A search with no matches shows an empty state with a way back | Pass |
-| 7 | The characters % and _ are searched for literally, not as wildcards | Pass |
-| 8 | A script tag typed into search is shown as plain text and does nothing | Pass |
-| 9 | Sort 'most sure first' runs 5 down to 1; 'least sure first' runs 1 up to 5 | Pass |
-| 10 | Sort 'oldest first' matches the games in kickoff order | Pass |
-| 11 | Sort 'team I picked, A to Z' is in alphabetical order | Pass |
-| 12 | Search, filter and sort combine, and the URL reloads to the same list | Pass |
-| 13 | A made-up sort value in the URL falls back to the default order | Pass |
-| 14 | Works with the keyboard alone: type in the search box and press Enter | Pass |
-| 15 | Every control in the search form has a label | Pass |
-| 16 | One user's search never returns another user's picks | Pass |
+| 1 | With no search, a page shows 20 picks and the pages together list every pick once | Pass |
+| 2 | The list says where she is: 'Page 1 of 3' and 'Showing 1–20 of N picks' | Pass |
+| 3 | The last page has no 'Next' link, and a page number past the end shows the last page instead of an error | Pass |
+| 4 | A page number that is nonsense ('abc', '-1', '0') shows page 1 | Pass |
+| 5 | Page links keep the search, filter and sort ('sort=sure' stays when she goes back) | Pass |
+| 6 | Search 'bills' returns exactly the picks in Bills games | Pass |
+| 7 | Search ignores upper and lower case ('BiLLs' gives the same list) | Pass |
+| 8 | Search matches a team abbreviation ('KC') | Pass |
+| 9 | Search matches words from a note | Pass |
+| 10 | A search with no matches shows an empty state with a way back | Pass |
+| 11 | The characters % and _ are searched for literally, not as wildcards | Pass |
+| 12 | A script tag typed into search is shown as plain text and does nothing | Pass |
+| 13 | Sort 'most sure first' runs 5 down to 1; 'least sure first' runs 1 up to 5 | Pass |
+| 14 | Sort 'oldest first' matches the games in kickoff order | Pass |
+| 15 | Sort 'team I picked, A to Z' is in alphabetical order | Pass |
+| 16 | Search, filter and sort combine, and the URL reloads to the same list | Pass |
+| 17 | A made-up sort value in the URL falls back to the default order | Pass |
+| 18 | Works with the keyboard alone: type in the search box and press Enter | Pass |
+| 19 | Every control in the search form has a label | Pass |
+| 20 | One user's search never returns another user's picks | Pass |
 
 ## Activity history
 
@@ -185,11 +189,33 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 | 8 | Picks are taken in kickoff order, not the order they arrive in, and 'Sure, and right' needs confidence 5 | Pass |
 | 9 | A new account with only pending picks sees the 'Small wins' empty state, and none of another account's wins | Pass |
 
+## Settings, and the phone-first layout (tab bar, week strip, picks pages)
+
+| # | Case | Result |
+|---|---|---|
+| 1 | Settings shows her name and email, and has the Sign out button | Pass |
+| 2 | The design system is linked once, from Settings, and not from the header or a footer | Pass |
+| 3 | The style guide itself is still there at /design-system | Pass |
+| 4 | Settings needs a sign-in: signed out, it goes to the sign-in page | Pass |
+| 5 | Hiding the welcome card is reversible: Settings offers it back only after it was hidden, and bringing it back clears the choice | Pass |
+| 6 | The stylesheet is written phone first: no max-width media queries, only min-width ones | Pass |
+| 7 | The 'Whose team is on at your place?' card is as wide as the page's other cards, not a narrow column | Pass |
+| 8 | On a wide screen the sections sit in the header, with Settings pushed to the right | Pass |
+| 9 | On a phone the sections are a tab bar fixed to the bottom of the screen | Pass |
+| 10 | Every tab is at least 44px tall and about a quarter of the width, so a thumb can hit it | Pass |
+| 11 | The top bar on a phone is one slim row (name and light/dark), not two | Pass |
+| 12 | The last line of the page is not hidden behind the tab bar | Pass |
+| 13 | No page scrolls sideways at 390px wide | Pass |
+| 14 | The 18 weeks are one strip that scrolls sideways, and it opens with the week being shown in view | Pass |
+| 15 | On the games page the 'Who wins?' question comes before the recap and the week strip, and starts on the first screen | Pass |
+| 16 | The three '?' explainers sit below the games, not between the title and the question | Pass |
+| 17 | The picks list is a screen-friendly length on a phone (20 picks a page, under 7,000px tall) | Pass |
+
 ## Navigation by moment
 
 | # | Case | Result |
 |---|---|---|
-| 1 | The main navigation has three sections: This week, The tea, My season | Pass |
+| 1 | The main navigation is a tab bar with four places: This week, The tea, My season, Settings | Pass |
 | 2 | 'My season' stays marked on picks, stats, recap and history | Pass |
 | 3 | My season shows the same record and pick count as a manual count | Pass |
 | 4 | My season links to the recap, the share card, all picks, stats and history | Pass |
@@ -267,7 +293,7 @@ These cases were run on 10 December 2026 with an automated browser (Playwright d
 
 ## Totals
 
-- v2 cases: 156 of 156 passed.
+- v2 cases: 177 of 177 passed.
 - Unused code scan (knip 6.55): no unused files, exports or dependencies. It was checked to detect an unused file when one is planted.
 - Page sweep (axe-core, WCAG 2.1 A and AA plus best practices): the main pages, the edit pages, the primer and the 404 page, each in light and dark at 390px and 1100px. After fixes: no contrast, label, heading, landmark or definition-list findings, no sideways scrolling, and no console errors (the only console line is the 404 page's own 404, on purpose).
 - v1 still works: the 66 earlier end-to-end checks (sign-up, picks, games, filters, schedule pull, tea, data isolation) were rerun after v2 and all pass.
