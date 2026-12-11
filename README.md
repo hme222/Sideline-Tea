@@ -31,7 +31,7 @@ Meet **Maya**, a persona (a composite built from the brief, not an interview). S
 - **Picks:** choose a winner for each game with a confidence level and a note. Change or remove a pick until kickoff; after that it is locked.
 - **Record:** right, wrong and win percentage, worked out from the results on every page load and never stored. Team records are calculated the same way.
 - **Filters:** by week and by result, kept in the URL (for example `/picks?week=14&result=right`).
-- **Today's tea:** Claude rewrites the day's real headlines: what happened, what it means between the lines, and whether it touches one of your picks. Every item links to the original story.
+- **Today's tea:** Claude rewrites the day's real headlines: what happened, what it means between the lines, and whether it touches one of your picks. Every item links to the original story. The tea only restates facts it was given: no invented streaks or momentum, no opinion on serious stories (they only explain a process or a term), and nothing that reads as advice on who to pick. A code check rejects those phrases even if the model slips.
 - **Sign-in:** each user sees only her own games and picks.
 
 ### Added in v2
@@ -46,6 +46,9 @@ Meet **Maya**, a persona (a composite built from the brief, not an interview). S
 - **Whose team is on at your place? (own idea):** an optional question at sign-up, changeable any time on The tea page. Stories whose original headline names that team come first with a "Your team" badge, and her team's games are marked on the games page. The match reads the feed's own words (full name, nickname, or a city only one team plays in); nothing is guessed.
 - **Share card (own idea):** a card with your week's record, your line and your best call, for the group chat. Reached from My season and from the recap. Opens the phone's share sheet where there is one, and always offers a copy button. Take a screenshot to send it as a picture; it is not a downloadable image file.
 - **Kickoff reminder (own idea):** the games page counts down to the week's first kickoff and offers "Add it to my calendar", a calendar file (.ics) with an alert an hour before. It works with any calendar app and needs no email service. An email reminder would need a mail service account and a verified sending domain, and is not built.
+- **Undo and the lock countdown (own idea):** a one-tap pick can be taken back with "Undo" for two minutes, as long as it is unchanged and the game has not kicked off. The undo is logged in the activity history as a removal. Every open game shows "Locks in 2 hours, 10 minutes", marked as urgent in the last three hours.
+- **Football in 60 seconds (own idea):** four short steps for someone new to the game, at `/start`. A brand-new account sees a card pointing to it, with "Not now" (remembered on that device). The page stays one link away from the games page and needs no sign-in.
+- **Small wins (own idea):** on My season, quiet milestones worked out from your picks: first right pick, three right in a row, a perfect week, "sure, and right", ten picks. A win you have not earned is not shown. Nothing is stored.
 - **Three sections, by moment:** This week (decide), The tea (catch up), My season (look back: recap, picks, stats, history).
 - **Clear outcomes:** every save, change and removal says whether it worked. Removing a pick or a game asks for confirmation first.
 
@@ -77,7 +80,6 @@ The design system is called **Pixie Collage**. `/design-system` is its style gui
 | Later | What |
 |---|---|
 | v2 candidates | Playoff games through the Super Bowl (the one football event non-fans attend, so the best moment to win new users) |
-| v2 candidates | A share card for the group chat; asking "whose team is on at your place?" so the tea can lead with it |
 | v2 candidates | CSV export of picks |
 | Future version | Leagues: playing against friends, with shared standings. Invite-only, no public profiles, with block and mute from day one. |
 | Future version | Player conduct information, from a sourced public record with links. Never written by AI from memory, and league discipline or court outcomes rather than arrests alone. |
@@ -121,12 +123,14 @@ The app has no "forgot password" page. `npm run db:set-password -- you@example.c
 | `src/lib/matchup.ts`, `src/lib/game-tea.ts` | The facts for one game; Claude's short read on it (server only) |
 | `src/lib/recap.ts` | Works out the weekly recap from picks and results |
 | `src/lib/terms.ts` | Plain-language explanations for each football term |
+| `src/lib/milestones.ts`, `src/lib/undo.ts` | The rules for small wins; how long a pick can be undone |
+| `src/app/start/` | The "Football in 60 seconds" primer and its "Not now" action |
 | `src/lib/session.ts`, `src/lib/auth.ts` | The sign-in cookie and the "who is signed in" check |
 | `src/lib/time.ts` | Kickoff times: entered and shown in US Eastern, stored as exact moments |
 | `src/app/` | Pages and form actions |
 | `src/components/` | Shared pieces: header, form fields, term explainer, confirm-before-delete |
 | `db/schema.sql` | Table definitions |
-| `scripts/seed.mjs` | Test data: the demo account, or picks for an existing account |
+| `src/data/tools/` | Command-line tools that use the database: create the tables (`run-sql.mjs`), add test data (`seed.mjs`), set a password (`set-password.mjs`). They live in the data folder so all database code is in one place. |
 | `public/tokens.css`, `public/ui.css` | The design tokens, and the shared components that read them |
 | `TESTING.md` | The test cases for each v2 feature and their results |
 

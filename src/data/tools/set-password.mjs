@@ -11,11 +11,15 @@ const MIN_LENGTH = 8; // the same rule as the sign-up form
 
 const email = process.argv[2]?.trim().toLowerCase();
 if (!email) {
-  console.error("Say which account, for example: npm run db:set-password -- you@email.com");
+  console.error(
+    "Say which account, for example: npm run db:set-password -- you@email.com",
+  );
   process.exit(1);
 }
 if (!process.env.DATABASE_URL) {
-  console.error("DATABASE_URL is missing. Copy .env.example to .env.local and fill it in.");
+  console.error(
+    "DATABASE_URL is missing. Copy .env.example to .env.local and fill it in.",
+  );
   process.exit(1);
 }
 
@@ -47,7 +51,8 @@ function askHidden(question) {
       let line = waiting.slice(0, end);
       waiting = waiting.slice(end + 1).replace(/^\n/, "");
       // Apply backspaces the way a terminal would.
-      while (/[^\u007f\b][\u007f\b]/.test(line)) line = line.replace(/[^\u007f\b][\u007f\b]/, "");
+      while (/[^\u007f\b][\u007f\b]/.test(line))
+        line = line.replace(/[^\u007f\b][\u007f\b]/, "");
       finish(line.replace(/[\u007f\b]/g, ""));
       return true;
     };
@@ -72,11 +77,16 @@ function askHidden(question) {
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 try {
   await client.connect();
-  const found = await client.query("SELECT id FROM users WHERE lower(email) = $1", [email]);
-  if (found.rows.length === 0) throw new Error(`No account with the email ${email}.`);
+  const found = await client.query(
+    "SELECT id FROM users WHERE lower(email) = $1",
+    [email],
+  );
+  if (found.rows.length === 0)
+    throw new Error(`No account with the email ${email}.`);
 
   const password = await askHidden("New password (typing is hidden): ");
-  if (password.length < MIN_LENGTH) throw new Error(`Use at least ${MIN_LENGTH} characters.`);
+  if (password.length < MIN_LENGTH)
+    throw new Error(`Use at least ${MIN_LENGTH} characters.`);
   const again = await askHidden("Type it once more: ");
   if (again !== password) throw new Error("Those did not match.");
 

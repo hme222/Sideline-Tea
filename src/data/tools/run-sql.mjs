@@ -1,5 +1,5 @@
 // Runs one SQL file against the database in DATABASE_URL.
-// Usage: node --env-file=.env.local scripts/run-sql.mjs db/schema.sql
+// Usage: node --env-file=.env.local src/data/tools/run-sql.mjs db/schema.sql
 import { readFile } from "node:fs/promises";
 import pg from "pg";
 
@@ -9,7 +9,9 @@ if (!file) {
   process.exit(1);
 }
 if (!process.env.DATABASE_URL) {
-  console.error("DATABASE_URL is missing. Copy .env.example to .env.local and fill it in.");
+  console.error(
+    "DATABASE_URL is missing. Copy .env.example to .env.local and fill it in.",
+  );
   process.exit(1);
 }
 
@@ -20,7 +22,10 @@ try {
   const { rows } = await client.query(
     "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name",
   );
-  console.log(`Ran ${file}. Tables now:`, rows.map((r) => r.table_name).join(", "));
+  console.log(
+    `Ran ${file}. Tables now:`,
+    rows.map((r) => r.table_name).join(", "),
+  );
 } catch (error) {
   console.error(`Running ${file} failed:`, error.message);
   process.exitCode = 1;

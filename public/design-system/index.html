@@ -27,7 +27,7 @@ section{padding-top:var(--s-7)}
 .sec-title{font:var(--t-h2);font-weight:var(--w-h2);margin:var(--s-1) 0 var(--s-3);padding-bottom:8px;border-bottom:var(--title-rule)}
 .sec-note{color:var(--c-muted);max-width:var(--measure);margin-bottom:var(--s-5)}
 </style>
-<div class="bar"><div class="wrap">
+<div class="bar" role="banner"><div class="wrap">
   <strong><a href="/">Sideline Tea</a> design system</strong>
   <div class="seg" role="group" aria-label="Color mode"><span>Mode</span><div>
     <button type="button" id="mode-light" data-mode="light" aria-pressed="true">Light</button>
@@ -36,7 +36,7 @@ section{padding-top:var(--s-7)}
 </div></div>
 
 
-<div class="wrap">
+<div class="wrap" role="main">
 
 <style>
 .intro{padding-top:var(--s-7)}
@@ -76,7 +76,7 @@ section{padding-top:var(--s-7)}
     </div>
     <div class="card tilt back">
       <p class="eyebrow">Today's tea</p>
-      <h3>The quarterback just lost his <span class="mark">bodyguard</span></h3>
+      <h3 role="heading" aria-level="2">The quarterback just lost his <span class="mark">bodyguard</span></h3>
       <p><strong>What happened:</strong> A team's left tackle is out for at least four games.</p>
       <p><strong>Between the lines:</strong> Expect more hits and faster throws.</p>
       <div style="display:flex;flex-wrap:wrap;gap:var(--s-2)"><span class="badge ok">Right</span><span class="badge bad">Wrong</span><span class="badge wait">Still to play</span></div>
@@ -96,7 +96,7 @@ section{padding-top:var(--s-7)}
 .sw span{color:var(--c-muted)}
 .ramp{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));margin-top:var(--s-5);border:var(--bw) solid var(--c-borderStrong);border-radius:var(--r-sm);overflow:hidden}
 .ramp div{padding:var(--s-6) var(--s-1) var(--s-2);font:var(--t-caption);display:flex;flex-direction:column;gap:var(--s-half);min-width:0}
-.ramp code{font-size:var(--caption-size);overflow-wrap:anywhere}
+.ramp code{font:var(--t-caption);overflow-wrap:anywhere}
 .subhead{font:var(--t-h3);font-weight:var(--w-h3);margin:var(--s-5) 0 var(--s-2)}
 </style>
 <section id="color">
@@ -111,6 +111,7 @@ section{padding-top:var(--s-7)}
 
 <style>
 .table-box{overflow-x:auto;border:var(--bw) solid var(--c-borderStrong);border-radius:var(--r-sm);background:var(--c-surface)}
+.table-box:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset)}
 table{border-collapse:collapse;width:100%;min-width:var(--guide-table);font:var(--t-small)}
 th,td{padding:var(--s-3);text-align:left;border-bottom:1px solid var(--c-border);vertical-align:middle}
 th{font:var(--t-caption);font-weight:var(--w-caption);letter-spacing:var(--caption-track);text-transform:var(--caption-case);color:var(--c-muted)}
@@ -125,7 +126,7 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
   <h2 class="sec-title">Contrast</h2>
   <p class="sec-note">Calculated from the token values on this page. Body text needs 4.5 to 1. Outlines and focus rings need 3 to 1.</p>
   <p id="contrast-summary" class="small" style="margin-bottom:var(--s-3)"></p>
-  <div class="table-box"><table>
+  <div class="table-box" tabindex="0" role="region" aria-label="Contrast ratios, scrollable"><table>
     <thead><tr><th scope="col">Sample</th><th scope="col">Used for</th><th scope="col">Tokens</th><th scope="col">Ratio</th><th scope="col">Needs</th><th scope="col">Result</th></tr></thead>
     <tbody id="contrast-rows"></tbody>
   </table></div>
@@ -141,7 +142,7 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
 <section id="type">
   <p class="eyebrow">03</p>
   <h2 class="sec-title">Type</h2>
-  <p class="sec-note">Seven named sizes and two font families: one for headlines, one for everything else.</p>
+  <p class="sec-note">Eight named sizes and two font families: one for headlines, one for everything else. The last size, hand, is only for the handwritten notes on the collage.</p>
   <div id="type-rows">
     <div class="type-row"><div class="meta"><b>display</b><span data-type="display"></span></div><p style="font:var(--t-display);font-weight:var(--w-display)">Who wins?</p></div>
     <div class="type-row"><div class="meta"><b>h1</b><span data-type="h1"></span></div><p style="font:var(--t-h1);font-weight:var(--w-h1)">This week's games</p></div>
@@ -150,6 +151,7 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
     <div class="type-row"><div class="meta"><b>body</b><span data-type="body"></span></div><p style="font:var(--t-body);font-weight:var(--w-body)">The left tackle is the lineman who protects the quarterback from the side he cannot see.</p></div>
     <div class="type-row"><div class="meta"><b>small</b><span data-type="small"></span></div><p style="font:var(--t-small);font-weight:var(--w-small)">Tap a team to pick it. You can change your mind until kickoff.</p></div>
     <div class="type-row"><div class="meta"><b>caption</b><span data-type="caption"></span></div><p style="font:var(--t-caption);font-weight:var(--w-caption);letter-spacing:var(--caption-track);text-transform:var(--caption-case)">Week 15 · Still to play</p></div>
+    <div class="type-row"><div class="meta"><b>hand</b><span data-type="hand"></span></div><p style="font:var(--t-hand);font-weight:var(--w-hand)">game day!</p></div>
   </div>
 </section>
 
@@ -191,7 +193,7 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
 <section id="components">
   <p class="eyebrow">05</p>
   <h2 class="sec-title">Components</h2>
-  <p class="sec-note">The app's screens are built from these same classes, in ui.css. Each control is shown in its default, hover, focus and disabled states.</p>
+  <p class="sec-note">The app's screens are built from these same classes, in ui.css. Five core components: button, text input, team button, card and badge (the stamp is a badge variant). Each control is shown in its default, hover, focus and disabled states. Cards and badges are not controls, so the notes below say which states apply.</p>
 
   <h3 class="subhead">Button</h3>
   <div class="comp">
@@ -219,17 +221,17 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
     <div class="state"><span class="eyebrow">Disabled (locked)</span><button type="button" class="team" disabled><strong>Buffalo Bills</strong><span>Home · 10 wins, 3 losses</span></button></div>
   </div>
 
-  <h3 class="subhead">Badge</h3>
+  <h3 class="subhead">Badge and stamp</h3>
   <div class="comp">
     <div class="state"><span class="eyebrow">Result of a pick</span><div style="display:flex;flex-wrap:wrap;gap:var(--s-2)"><span class="badge ok">Right</span><span class="badge bad">Wrong</span><span class="badge wait">Still to play</span><span class="badge plain">Tie</span><span class="badge plain">Locked</span></div><span class="small">Badges are labels, not controls, so they have no hover or focus state. Each says its meaning in words as well as color.</span></div>
   </div>
 
-  <h3 class="subhead">Stamp</h3>
   <div class="comp">
     <div class="state"><span class="eyebrow">The signature mark</span><span class="stamp" data-stamp-static></span><span class="small">A label, not a control, so it has no hover or focus state. The gold seal is the one purely decorative piece.</span></div>
   </div>
 
   <h3 class="subhead">Card</h3>
+  <p class="small" style="margin-bottom:var(--s-3)">A card is a container, not a control. Its link is the interactive part, so hover and focus are shown on the link. There is no disabled card: a locked game shows the Locked badge instead.</p>
   <div class="comp">
     <div class="state"><span class="eyebrow">Default</span><div class="card" style="width:100%;box-shadow:var(--sh-1)"><h3>Dallas Cowboys at Philadelphia Eagles</h3><p class="small">Kicks off Sun, Dec 13, 4:25 PM ET</p><a href="#components">Make a pick</a></div></div>
     <div class="state"><span class="eyebrow">Raised (hover, or the featured game)</span><div class="card" style="width:100%"><h3>Dallas Cowboys at Philadelphia Eagles</h3><p class="small">Kicks off Sun, Dec 13, 4:25 PM ET</p><a href="#components">Make a pick</a></div></div>
@@ -257,8 +259,8 @@ td.num{font-variant-numeric:tabular-nums;font-weight:700}
     <div class="state"><span class="eyebrow">Today and the current week</span><p class="today"><span class="eyebrow">Today</span><strong>Thursday, December 10</strong><span>Week 14 of the NFL season</span></p></div>
   </div>
   <div class="comp">
-    <div class="state"><span class="eyebrow">Key number</span><dl class="stat-tiles" style="width:100%"><div class="stat"><dt>Picked right</dt><dd>62%</dd><p class="hint">31 of 50 decided</p></div></dl></div>
-    <div class="state"><span class="eyebrow">Data table</span><div class="table-wrap" style="width:100%"><table class="data"><thead><tr><th scope="col">How sure</th><th scope="col">Right</th><th scope="col">Wrong</th></tr></thead><tbody><tr><th scope="row">5: certain</th><td>7</td><td>2</td></tr><tr><th scope="row">1: a coin flip</th><td>4</td><td>5</td></tr></tbody></table></div></div>
+    <div class="state"><span class="eyebrow">Key number</span><dl class="stat-tiles" style="width:100%"><div class="stat"><dt>Picked right</dt><dd>62%</dd><dd class="hint">31 of 50 decided</dd></div></dl></div>
+    <div class="state"><span class="eyebrow">Data table</span><div class="table-wrap" style="width:100%" tabindex="0" role="region" aria-label="Sample data table"><table class="data"><thead><tr><th scope="col">How sure</th><th scope="col">Right</th><th scope="col">Wrong</th></tr></thead><tbody><tr><th scope="row">5: certain</th><td>7</td><td>2</td></tr><tr><th scope="row">1: a coin flip</th><td>4</td><td>5</td></tr></tbody></table></div></div>
     <div class="state"><span class="eyebrow">Story drawings (three of seven)</span><p class="story-kind"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-35 24 24)"><rect class="fill-a" x="6" y="16" width="36" height="16" rx="8"/><rect class="fill-b" x="17" y="16" width="14" height="16"/><circle class="dot" cx="21" cy="21" r="1.2"/><circle class="dot" cx="27" cy="21" r="1.2"/><circle class="dot" cx="21" cy="27" r="1.2"/><circle class="dot" cx="27" cy="27" r="1.2"/></g></svg><span class="eyebrow">Injury</span></p><p class="story-kind"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-30 24 24)"><ellipse class="fill-a" cx="24" cy="24" rx="19" ry="11.5"/><path class="line" d="M15 24h18"/><path class="line thin" d="M19 21v6M24 21v6M29 21v6"/></g></svg><span class="eyebrow">On the field</span></p><p class="story-kind"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="fill-b" d="M8 10h32a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H22l-9 8v-8H8a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z"/><circle class="dot" cx="15" cy="22" r="2"/><circle class="dot" cx="24" cy="22" r="2"/><circle class="dot" cx="33" cy="22" r="2"/></svg><span class="eyebrow">Talk</span></p></div>
     <div class="state"><span class="eyebrow">Photo strip</span><figure class="photo-band" style="width:100%"><img src="/img/yardlines.jpg" alt=""><figcaption class="credit">Photo by James Hoey on Unsplash.</figcaption></figure></div>
     <div class="state"><span class="eyebrow">Before you pick</span><div class="card" style="width:100%"><section class="briefing"><h3>Before you pick</h3><div class="briefing-teams"><div class="briefing-team"><h4>Kansas City Chiefs</h4><p class="hint">Away · 9-4</p><ul><li><span class="badge ok">Won</span> 27-20 vs Denver Broncos</li><li><span class="badge bad">Lost</span> 17-24 at Buffalo Bills</li></ul></div><div class="briefing-team"><h4>Buffalo Bills</h4><p class="hint">Home · 10-3</p><ul><li><span class="badge ok">Won</span> 24-17 vs Kansas City Chiefs</li></ul></div></div><ul class="briefing-notes"><li>The Buffalo Bills have won 3 in a row.</li></ul><div class="game-tea"><button type="button" class="btn secondary">Get the tea on this game</button><div class="tea-read"><p class="eyebrow">The tea on this game</p><p>Two teams with winning records, and one of them is at home, where it rarely loses.</p></div></div></section></div></div>

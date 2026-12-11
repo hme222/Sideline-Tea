@@ -42,7 +42,7 @@
   --stat-min:150px;
   --guide-width:1040px;
   --guide-table:560px;
-  --caption-size:.6875rem;
+  
   --icon-line:2.5px;
   --icon-line-thin:1.75px;
   --brew-size:120px;
@@ -51,8 +51,7 @@
   --w-bold:700;
   --s-half:2px;
   --r-xs:2px;
-  --t-hand:700 clamp(1rem,5.4cqw,1.7rem)/1 var(--font-display);
-  --t-hand-sm:700 clamp(.9rem,4.2cqw,1.3rem)/1 var(--font-display);
+  --t-hand:clamp(1rem,5.4cqw,1.7rem)/1 var(--font-display);--w-hand:700;
   --photo-bw:grayscale(1) contrast(1.35) brightness(1.1);
   --drop-paper:drop-shadow(2px 4px 5px var(--paper-shadow));
   --sh-paper:1px 2px 3px var(--paper-shadow);

@@ -67,7 +67,7 @@ async function NewPickContent({
       <Explain term="teamRecord" />
       <Explain term="confidence" />
       <div className="card">
-        <Briefing userId={user.id} game={game} />
+        <Briefing userId={user.id} game={game} level={2} />
       </div>
       <section>
         <PickForm

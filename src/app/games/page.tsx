@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { Briefing } from "@/components/briefing";
 import { Explain } from "@/components/explain";
@@ -20,9 +21,11 @@ import { countPicks, getPick, getRecord, pickedTeam } from "@/data/picks";
 import { listRecapWeeks } from "@/data/recap";
 import { requireUser } from "@/lib/auth";
 import { first, isId, parseWeek, type SearchParams } from "@/lib/params";
-import { quickPick } from "../picks/actions";
+import { quickPick, undoPick } from "../picks/actions";
+import { UNDO_WINDOW_MS } from "@/lib/undo";
 import { formatCountdown, formatKickoff, formatToday } from "@/lib/time";
 import { findTeam } from "@/lib/nfl-teams";
+import { dismissPrimer } from "../start/actions";
 import { PullScheduleButton } from "./pull-schedule-button";
 
 // Calls to outside services (the schedule, the news, Claude) can take a while. Give them a minute.
@@ -42,6 +45,9 @@ export default function GamesPage({
       <Explain term="pickem" />
       <Explain term="homeAway" />
       <Explain term="teamRecord" />
+      <p className="hint">
+        New to this? <Link href="/start">Football in 60 seconds</Link>.
+      </p>
 
       <Suspense fallback={<Loading label="Loading games…" />}>
         <GamesContent searchParams={searchParams} />
@@ -57,6 +63,8 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
   // Set by a one-tap pick, so the page can confirm what she just chose.
   const justId = first(params.just);
   const justPicked = isId(justId) ? await getPick(user.id, justId) : null;
+  // Set after "Undo": done, or late when the window had passed or the game had kicked off.
+  const undo = first(params.undo);
   const [weeks, currentWeek, records, totalPicks, recapWeeks] =
     await Promise.all([
       listWeeks(user.id),
@@ -68,6 +76,7 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
   // The latest finished week of hers, shown at the top until the next one replaces it.
   const recapWeek = recapWeeks[0] ?? null;
   const recapRecord = recapWeek ? await getRecord(user.id, recapWeek) : null;
+  const primerSeen = (await cookies()).get("primer")?.value === "seen";
   const week = requestedWeek ?? currentWeek;
   const games = week ? await listGames(user.id, week) : [];
   const nextKickoff = week ? await getNextKickoff(user.id, week) : null;
@@ -75,22 +84,50 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
     ? formatCountdown(new Date(), nextKickoff.kickoff)
     : null;
 
+  // First run: a pointer to the short primer, until she dismisses it (remembered on this device).
+  const primer =
+    totalPicks === 0 && !primerSeen ? (
+      <section aria-labelledby="primer-heading" className="card notice">
+        <h2 id="primer-heading">New to football?</h2>
+        <p>
+          <Link href="/start">Football in 60 seconds</Link> covers what you need
+          to make your first pick. Or just start below.
+        </p>
+        <form action={dismissPrimer}>
+          <button type="submit" className="btn secondary">
+            Not now
+          </button>
+        </form>
+      </section>
+    ) : null;
+
+  // Undo is offered only for a pick that is still brand new: made a moment ago, not changed,
+  // and the game has not kicked off. The action checks the same things again.
+  const canUndo =
+    justPicked !== null &&
+    !justPicked.isLocked &&
+    justPicked.updatedAt.getTime() === justPicked.createdAt.getTime() &&
+    new Date().getTime() - justPicked.createdAt.getTime() <= UNDO_WINDOW_MS;
+
   // First visit: no games at all. Getting the schedule is the one thing to do.
   if (weeks.length === 0) {
     return (
-      <section aria-labelledby="start-heading">
-        <h2 id="start-heading">Start here</h2>
-        <div className="empty-state">
-          <p>
-            No games yet. Pull this season&rsquo;s schedule to see this
-            week&rsquo;s games.
-          </p>
-          <PullScheduleButton />
-          <p>
-            Or <Link href="/games/new">add a game by hand</Link>.
-          </p>
-        </div>
-      </section>
+      <>
+        {primer}
+        <section aria-labelledby="start-heading">
+          <h2 id="start-heading">Start here</h2>
+          <div className="empty-state">
+            <p>
+              No games yet. Pull this season&rsquo;s schedule to see this
+              week&rsquo;s games.
+            </p>
+            <PullScheduleButton />
+            <p>
+              Or <Link href="/games/new">add a game by hand</Link>.
+            </p>
+          </div>
+        </section>
+      </>
     );
   }
 
@@ -113,6 +150,7 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
         <strong>{formatToday(new Date())}</strong>
         {currentWeek && <span>Week {currentWeek} of the NFL season</span>}
       </p>
+      {primer}
       {countdown && nextKickoff && week && (
         <p className="reminder">
           First kickoff of week {week} in <strong>{countdown}</strong> (
@@ -147,6 +185,31 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
         </section>
       )}
 
+      {undo === "done" && (
+        <section
+          aria-labelledby="undo-heading"
+          className="card notice"
+          role="status"
+        >
+          <h2 id="undo-heading">Pick removed.</h2>
+          <p>That game is open again. Pick whenever you are ready.</p>
+        </section>
+      )}
+      {undo === "late" && (
+        <section
+          aria-labelledby="undo-heading"
+          className="card notice"
+          role="status"
+        >
+          <h2 id="undo-heading">That pick could not be undone.</h2>
+          <p>
+            Undo only works for a couple of minutes after a pick, and not once
+            the game has kicked off. To change or remove an older pick, open it
+            from <Link href="/picks">All my picks</Link>.
+          </p>
+        </section>
+      )}
+
       {justPicked && (
         <section
           aria-labelledby="just-heading"
@@ -168,6 +231,19 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
             )}
             .
           </p>
+          {canUndo && (
+            <form action={undoPick}>
+              <input type="hidden" name="id" value={justPicked.id} />
+              <input type="hidden" name="week" value={justPicked.week} />
+              <button type="submit" className="btn secondary">
+                Undo
+                <span className="visually-hidden">
+                  {" "}
+                  the pick for {pickedTeam(justPicked)}
+                </span>
+              </button>
+            </form>
+          )}
         </section>
       )}
 
@@ -200,7 +276,8 @@ async function GamesContent({ searchParams }: { searchParams: SearchParams }) {
             </button>
           </form>
           <p className="hint">
-            Tap a team to pick it. You can change your mind until kickoff.
+            Tap a team to pick it. You can change your mind until kickoff.{" "}
+            <LockCountdown kickoff={question.kickoff} />
           </p>
           <Briefing userId={user.id} game={question} />
         </section>
@@ -340,7 +417,7 @@ function GameCard({
     status = `Final: ${awayWon ? game.awayTeam : game.homeTeam} won${score}`;
   } else if (game.isLocked)
     status = "Kicked off. Waiting for the final result.";
-  else status = `Kicks off ${formatKickoff(game.kickoff)}`;
+  else status = `Kicks off ${formatKickoff(game.kickoff)}.`;
 
   return (
     <li className="card">
@@ -348,7 +425,15 @@ function GameCard({
         {teamWithRecord(game.awayTeam, records.get(game.awayAbbr))} at{" "}
         {teamWithRecord(game.homeTeam, records.get(game.homeAbbr))}
       </h3>
-      <p className="hint">{status}</p>
+      <p className="hint">
+        {status}
+        {!game.isLocked && (
+          <>
+            {" "}
+            <LockCountdown kickoff={game.kickoff} />
+          </>
+        )}
+      </p>
       {hasYourTeam && (
         <p>
           <span className="badge ok">
@@ -375,5 +460,18 @@ function GameCard({
         )}
       </p>
     </li>
+  );
+}
+
+/** "Locks in 2 hours, 10 minutes." Picks lock at kickoff. Warns in the last three hours. */
+function LockCountdown({ kickoff }: { kickoff: Date }) {
+  const now = new Date();
+  const countdown = formatCountdown(now, kickoff);
+  if (!countdown) return null;
+  const soon = kickoff.getTime() - now.getTime() <= 3 * 60 * 60 * 1000;
+  return (
+    <span className={soon ? "lock-soon" : undefined}>
+      Locks in {countdown}.
+    </span>
   );
 }

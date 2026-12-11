@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createPick, deletePick, updatePick } from "@/data/picks";
+import { createPick, deletePick, getPick, updatePick } from "@/data/picks";
 import { requireUser } from "@/lib/auth";
 import { type FormState, readText } from "@/lib/form-state";
 import { isId } from "@/lib/params";
+import { UNDO_WINDOW_MS } from "@/lib/undo";
 
 const LOCKED_MESSAGE =
   "This game has kicked off, so the pick is locked and was not saved.";
@@ -92,4 +93,26 @@ export async function removePick(formData: FormData): Promise<void> {
   // If it could not be removed (the game locked in the meantime), go back to the pick.
   if (removed) redirect("/picks?done=removed");
   redirect(isId(id) ? `/picks/${id}?done=locked` : "/picks");
+}
+
+/**
+ * Takes back a pick she made a moment ago with one tap. Only a pick that is still new
+ * (made in the last two minutes, not changed since) and whose game has not kicked off.
+ * Anything else goes through the normal remove, which asks first.
+ */
+export async function undoPick(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const id = readText(formData, "id");
+  const week = readText(formData, "week");
+  const back = `/games?week=${/^\d{1,2}$/.test(week) ? week : ""}`;
+  const pick = isId(id) ? await getPick(user.id, id) : null;
+  const fresh =
+    pick !== null &&
+    !pick.isLocked &&
+    pick.updatedAt.getTime() === pick.createdAt.getTime() &&
+    Date.now() - pick.createdAt.getTime() <= UNDO_WINDOW_MS;
+  const removed = fresh && isId(id) ? await deletePick(user.id, id) : false;
+  revalidatePath("/games");
+  revalidatePath("/picks");
+  redirect(`${back}&undo=${removed ? "done" : "late"}`);
 }

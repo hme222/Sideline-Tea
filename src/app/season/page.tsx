@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
 import { countActivity } from "@/data/activity";
+import { listMilestones } from "@/data/milestones";
 import { getRecord } from "@/data/picks";
 import { listRecapWeeks } from "@/data/recap";
 import { getStats } from "@/data/stats";
@@ -27,10 +28,11 @@ export default function SeasonPage() {
 
 async function SeasonContent() {
   const user = await requireUser();
-  const [stats, recapWeeks, historyCount] = await Promise.all([
+  const [stats, recapWeeks, historyCount, milestones] = await Promise.all([
     getStats(user.id),
     listRecapWeeks(user.id),
     countActivity(user.id),
+    listMilestones(user.id),
   ]);
 
   if (stats.total === 0) {
@@ -58,25 +60,46 @@ async function SeasonContent() {
             {right}-{wrong}
             {ties > 0 && `-${ties}`}
           </dd>
-          <p className="hint">Right-wrong{ties > 0 && "-ties"}</p>
+          <dd className="hint">Right-wrong{ties > 0 && "-ties"}</dd>
         </div>
         <div className="stat">
           <dt>Picked right</dt>
           <dd>
             {decided === 0 ? "–" : `${Math.round((right / decided) * 100)}%`}
           </dd>
-          <p className="hint">
+          <dd className="hint">
             {decided === 0
               ? "No results yet"
               : `${right} of ${decided} decided`}
-          </p>
+          </dd>
         </div>
         <div className="stat">
           <dt>Picks made</dt>
           <dd>{stats.total}</dd>
-          <p className="hint">{pending} still to play</p>
+          <dd className="hint">{pending} still to play</dd>
         </div>
       </dl>
+
+      <section aria-labelledby="wins-heading">
+        <h2 id="wins-heading">Small wins</h2>
+        {milestones.length === 0 ? (
+          <div className="empty-state">
+            <p>
+              Small wins show up here as your picks get results. The first one
+              is your first right pick.
+            </p>
+          </div>
+        ) : (
+          <ul className="card-list">
+            {milestones.map((milestone) => (
+              <li key={milestone.key} className="card">
+                <h3>{milestone.title}</h3>
+                <p>{milestone.detail}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <PhotoBand photo="laces" />
 

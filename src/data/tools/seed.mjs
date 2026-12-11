@@ -15,7 +15,9 @@ import pg from "pg";
 const DEMO_EMAIL = "demo@sideline-tea.example";
 
 if (!process.env.DATABASE_URL) {
-  console.error("DATABASE_URL is missing. Copy .env.example to .env.local and fill it in.");
+  console.error(
+    "DATABASE_URL is missing. Copy .env.example to .env.local and fill it in.",
+  );
   process.exit(1);
 }
 
@@ -28,16 +30,32 @@ function next() {
 const pickFrom = (list) => list[Math.floor(next() * list.length)];
 
 const TEAMS = [
-  ["Arizona Cardinals", "ARI"], ["Atlanta Falcons", "ATL"], ["Baltimore Ravens", "BAL"],
-  ["Buffalo Bills", "BUF"], ["Carolina Panthers", "CAR"], ["Chicago Bears", "CHI"],
-  ["Cincinnati Bengals", "CIN"], ["Cleveland Browns", "CLE"], ["Dallas Cowboys", "DAL"],
-  ["Denver Broncos", "DEN"], ["Detroit Lions", "DET"], ["Green Bay Packers", "GB"],
-  ["Houston Texans", "HOU"], ["Indianapolis Colts", "IND"], ["Jacksonville Jaguars", "JAX"],
+  ["Arizona Cardinals", "ARI"],
+  ["Atlanta Falcons", "ATL"],
+  ["Baltimore Ravens", "BAL"],
+  ["Buffalo Bills", "BUF"],
+  ["Carolina Panthers", "CAR"],
+  ["Chicago Bears", "CHI"],
+  ["Cincinnati Bengals", "CIN"],
+  ["Cleveland Browns", "CLE"],
+  ["Dallas Cowboys", "DAL"],
+  ["Denver Broncos", "DEN"],
+  ["Detroit Lions", "DET"],
+  ["Green Bay Packers", "GB"],
+  ["Houston Texans", "HOU"],
+  ["Indianapolis Colts", "IND"],
+  ["Jacksonville Jaguars", "JAX"],
   ["Kansas City Chiefs", "KC"],
 ];
 const NOTES = [
-  "", "", "", "Home crowd will matter.", "Gut feeling.", "They looked rough last week.",
-  "Everyone at work is picking the other team.", "Quarterback is back from injury.",
+  "",
+  "",
+  "",
+  "Home crowd will matter.",
+  "Gut feeling.",
+  "They looked rough last week.",
+  "Everyone at work is picking the other team.",
+  "Quarterback is back from injury.",
 ];
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
@@ -52,16 +70,27 @@ try {
   let password = null;
 
   if (targetEmail) {
-    const found = await client.query("SELECT id FROM users WHERE lower(email) = $1", [targetEmail]);
-    if (found.rows.length === 0) throw new Error(`No account with the email ${targetEmail}.`);
+    const found = await client.query(
+      "SELECT id FROM users WHERE lower(email) = $1",
+      [targetEmail],
+    );
+    if (found.rows.length === 0)
+      throw new Error(`No account with the email ${targetEmail}.`);
     userId = found.rows[0].id;
   }
 
   if (undo) {
     if (!targetEmail) {
-      const gone = await client.query("DELETE FROM users WHERE email = $1 RETURNING id", [DEMO_EMAIL]);
+      const gone = await client.query(
+        "DELETE FROM users WHERE email = $1 RETURNING id",
+        [DEMO_EMAIL],
+      );
       await client.query("COMMIT");
-      console.log(gone.rows.length ? "Removed the demo account and everything in it." : "There was no demo account to remove.");
+      console.log(
+        gone.rows.length
+          ? "Removed the demo account and everything in it."
+          : "There was no demo account to remove.",
+      );
     } else {
       // History lines first: they point at the picks, and would lose that link once the picks go.
       const lines = await client.query(
@@ -69,10 +98,18 @@ try {
          WHERE a.pick_id = p.id AND p.user_id = $1 AND p.seeded RETURNING a.id`,
         [userId],
       );
-      const picks = await client.query("DELETE FROM picks WHERE user_id = $1 AND seeded RETURNING id", [userId]);
+      const picks = await client.query(
+        "DELETE FROM picks WHERE user_id = $1 AND seeded RETURNING id",
+        [userId],
+      );
       await client.query("COMMIT");
-      const left = await client.query("SELECT COUNT(*)::int AS n FROM picks WHERE user_id = $1", [userId]);
-      console.log(`Removed ${picks.rows.length} seeded picks and ${lines.rows.length} history entries from ${targetEmail}. ${left.rows[0].n} picks of your own remain.`);
+      const left = await client.query(
+        "SELECT COUNT(*)::int AS n FROM picks WHERE user_id = $1",
+        [userId],
+      );
+      console.log(
+        `Removed ${picks.rows.length} seeded picks and ${lines.rows.length} history entries from ${targetEmail}. ${left.rows[0].n} picks of your own remain.`,
+      );
     }
     await client.end();
     process.exit(0);
@@ -95,18 +132,36 @@ try {
       for (let slot = 0; slot < 4; slot++) {
         const away = TEAMS[(w * 3 + slot * 4) % 16];
         const home = TEAMS[(w * 3 + slot * 4 + 5 + slot) % 16];
-        const kickoff = new Date(now + (w - 14) * week + (3 + slot * 0.1) * 24 * 60 * 60 * 1000);
+        const kickoff = new Date(
+          now + (w - 14) * week + (3 + slot * 0.1) * 24 * 60 * 60 * 1000,
+        );
         const played = kickoff.getTime() < now;
         const roll = next();
-        const winner = !played ? null : roll < 0.03 ? "tie" : roll < 0.45 ? "away" : "home";
+        const winner = !played
+          ? null
+          : roll < 0.03
+            ? "tie"
+            : roll < 0.45
+              ? "away"
+              : "home";
         const high = 17 + Math.floor(next() * 21);
-        const low = winner === "tie" ? high : high - 1 - Math.floor(next() * 14);
+        const low =
+          winner === "tie" ? high : high - 1 - Math.floor(next() * 14);
         await client.query(
           `INSERT INTO games (user_id, week, away_team, away_abbr, home_team, home_abbr, kickoff, winner, away_score, home_score)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-          [userId, w, away[0], away[1], home[0], home[1], kickoff, winner,
-           winner === null ? null : winner === "home" ? low : high,
-           winner === null ? null : winner === "home" ? high : low],
+          [
+            userId,
+            w,
+            away[0],
+            away[1],
+            home[0],
+            home[1],
+            kickoff,
+            winner,
+            winner === null ? null : winner === "home" ? low : high,
+            winner === null ? null : winner === "home" ? high : low,
+          ],
         );
       }
     }
@@ -129,7 +184,12 @@ try {
     const note = pickFrom(NOTES) || null;
     const team = picked === "home" ? game.home_team : game.away_team;
     // Dated the day before kickoff, the way a real pick would be, but never in the future.
-    const madeAt = new Date(Math.min(new Date(game.kickoff).getTime() - 26 * 60 * 60 * 1000, Date.now()));
+    const madeAt = new Date(
+      Math.min(
+        new Date(game.kickoff).getTime() - 26 * 60 * 60 * 1000,
+        Date.now(),
+      ),
+    );
     const pick = await client.query(
       `INSERT INTO picks (user_id, game_id, picked, confidence, note, created_at, updated_at, seeded)
        VALUES ($1, $2, $3, $4, $5, $6, $6, true) RETURNING id`,
@@ -138,8 +198,14 @@ try {
     await client.query(
       `INSERT INTO activity (user_id, pick_id, action, week, matchup, detail, created_at)
        VALUES ($1, $2, 'made', $3, $4, $5, $6)`,
-      [userId, pick.rows[0].id, game.week, `${game.away_team} at ${game.home_team}`,
-       `Picked the ${team}, confidence ${confidence}`, madeAt],
+      [
+        userId,
+        pick.rows[0].id,
+        game.week,
+        `${game.away_team} at ${game.home_team}`,
+        `Picked the ${team}, confidence ${confidence}`,
+        madeAt,
+      ],
     );
     added += 1;
   }
@@ -152,12 +218,18 @@ try {
     [userId],
   );
   const t = totals.rows[0];
-  console.log(`Added ${added} picks. This account now has ${t.games} games, ${t.picks} picks and ${t.history} history entries.`);
+  console.log(
+    `Added ${added} picks. This account now has ${t.games} games, ${t.picks} picks and ${t.history} history entries.`,
+  );
   if (targetEmail) {
-    console.log(`To take these picks out again: npm run db:seed -- ${targetEmail} --undo`);
+    console.log(
+      `To take these picks out again: npm run db:seed -- ${targetEmail} --undo`,
+    );
   }
   if (password) {
-    console.log(`\nDemo account, shown once:\n  Email:    ${DEMO_EMAIL}\n  Password: ${password}\nRun this command again to rebuild the demo account with a new password.`);
+    console.log(
+      `\nDemo account, shown once:\n  Email:    ${DEMO_EMAIL}\n  Password: ${password}\nRun this command again to rebuild the demo account with a new password.`,
+    );
   }
 } catch (error) {
   await client.query("ROLLBACK");

@@ -66,32 +66,32 @@ async function StatsContent() {
           <div className="stat">
             <dt>Record</dt>
             <dd>{recordText(stats.overall)}</dd>
-            <p className="hint">
+            <dd className="hint">
               Right-wrong{stats.overall.ties > 0 && "-ties"}
-            </p>
+            </dd>
           </div>
           <div className="stat">
             <dt>Picked right</dt>
             <dd>{percentRight(stats.overall)}</dd>
-            <p className="hint">
+            <dd className="hint">
               {decided === 0
                 ? "No results yet"
                 : `${stats.overall.right} of ${decided} decided`}
-            </p>
+            </dd>
           </div>
           <div className="stat">
             <dt>Picks made</dt>
             <dd>{stats.total}</dd>
-            <p className="hint">{stats.overall.pending} still to play</p>
+            <dd className="hint">{stats.overall.pending} still to play</dd>
           </div>
           <div className="stat">
             <dt>Current streak</dt>
             <dd>{stats.streak ? stats.streak.length : "–"}</dd>
-            <p className="hint">
+            <dd className="hint">
               {stats.streak
                 ? `${stats.streak.kind} in a row`
                 : "Starts with your first result"}
-            </p>
+            </dd>
           </div>
         </dl>
         <Explain term="record" />
@@ -170,21 +170,21 @@ async function StatsContent() {
             <div className="stat">
               <dt>Team you pick most</dt>
               <dd className="stat-words">{stats.favorite.team}</dd>
-              <p className="hint">
+              <dd className="hint">
                 {stats.favorite.picks}{" "}
                 {stats.favorite.picks === 1 ? "pick" : "picks"}
-              </p>
+              </dd>
             </div>
           )}
           <div className="stat">
             <dt>Home teams picked</dt>
             <dd>{stats.pickedHome}</dd>
-            <p className="hint">of {stats.total} picks</p>
+            <dd className="hint">of {stats.total} picks</dd>
           </div>
           <div className="stat">
             <dt>Away teams picked</dt>
             <dd>{stats.pickedAway}</dd>
-            <p className="hint">of {stats.total} picks</p>
+            <dd className="hint">of {stats.total} picks</dd>
           </div>
         </dl>
         <Explain term="homeAway" />

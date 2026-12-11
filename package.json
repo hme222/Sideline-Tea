@@ -7,9 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:setup": "node --env-file=.env.local scripts/run-sql.mjs db/schema.sql",
-    "db:seed": "node --env-file=.env.local scripts/seed.mjs",
-    "db:set-password": "node --env-file=.env.local scripts/set-password.mjs"
+    "db:setup": "node --env-file=.env.local src/data/tools/run-sql.mjs db/schema.sql",
+    "db:seed": "node --env-file=.env.local src/data/tools/seed.mjs",
+    "db:set-password": "node --env-file=.env.local src/data/tools/set-password.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

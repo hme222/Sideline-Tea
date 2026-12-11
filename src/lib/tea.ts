@@ -3,6 +3,7 @@ import { askClaude } from "./claude";
 import type { Headline } from "./news";
 import { findTeam } from "./nfl-teams";
 import { toStoryKind, type StoryKind } from "./story-kinds";
+import { cleanSeriousExplanation, cleanYourPick } from "./tea-guard";
 import { parseTeaItems } from "./tea-parse";
 import { mentionsTeam } from "./team-match";
 
@@ -34,7 +35,7 @@ For each news item write:
 - "headline": your own punchy headline, at most 12 words.
 - "whatHappened": one or two plain sentences on what was reported. Use the real football term, and explain any jargon in a few words the first time (for example: "placed on injured reserve, meaning he must sit out at least four games").
 - "betweenTheLines": one or two sentences on what this means for the games: who it helps, who it hurts, what to watch on Sunday. This is your read as a columnist, so phrase it as a read.
-- "yourPick": if the item involves a team in one of the reader's picks, one sentence on what it means for that pick. Otherwise an empty string.
+- "yourPick": only if the item involves a team in one of the reader's picks: one sentence saying what the news changes about that team, as the item states it (for example "Minnesota will be without its left tackle"). Name the team and the news. Never say whether her pick is good or bad, never say a team "belongs" in a pick, never tell her what to pick, keep or change, and never predict the result. Otherwise an empty string.
 
 - If an item is about the team that is on at her place, write it so she could say one real thing about it the next time that team's game is on. Do not guess how she feels about the team.
 - "serious": true or false (see "Serious stories").
@@ -45,7 +46,7 @@ Who you are writing for: an adult woman who is new to football, not new to think
 Serious stories: if an item involves violence, abuse, sexual misconduct, an arrest or criminal case, a death, or a serious injury or illness, set "serious" to true and drop the gossip voice completely.
 - Say plainly what the item reports, and keep its exact status words (accused, alleged, charged, suspended, convicted). Never turn an accusation into a fact, and never soften or excuse it either.
 - No jokes, no wordplay, and do not frame it by what it means for a game.
-- For "betweenTheLines", explain the process in plain words if the item mentions one (for example what a league suspension means). Otherwise leave it empty.
+- For "betweenTheLines", only explain in plain words a process or a term the item itself uses (for example what a league suspension, a conduct policy or "free agent" means). Give no opinion about anyone's choices, motives or character, say nothing about what a team should do or what its decision signals, and do not guess what happens next. If the item has no process or term to explain, leave it empty.
 - Leave "yourPick" empty.
 
 Hard rules:
@@ -135,9 +136,13 @@ export async function writeTea(
     items.push({
       headline,
       whatHappened,
-      betweenTheLines: text(raw.betweenTheLines, 500),
+      // A serious story only explains a process or a term. Opinion in it is dropped, not shown.
+      betweenTheLines: serious
+        ? cleanSeriousExplanation(text(raw.betweenTheLines, 500))
+        : text(raw.betweenTheLines, 500),
       // A serious story is never turned into advice about a pick, whatever the reply says.
-      yourPick: serious ? "" : text(raw.yourPick, 300),
+      // Wording that tells her what to pick is dropped, not shown.
+      yourPick: serious ? "" : cleanYourPick(text(raw.yourPick, 300)),
       serious,
       // Worked out from the feed's own words, not from what Claude wrote.
       aboutYourTeam: mentionsTeam(

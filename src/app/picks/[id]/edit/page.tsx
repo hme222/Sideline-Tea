@@ -57,7 +57,11 @@ async function EditPickContent({ params }: { params: Params }) {
         {formatKickoff(pick.kickoff)}
       </p>
       <div className="card">
-        <Briefing userId={user.id} game={{ ...pick, id: pick.gameId }} />
+        <Briefing
+          userId={user.id}
+          game={{ ...pick, id: pick.gameId }}
+          level={2}
+        />
       </div>
       <section>
         <PickForm

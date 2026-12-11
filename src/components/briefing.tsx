@@ -11,11 +11,12 @@ type GameRef = {
   homeAbbr: string;
 };
 
-function TeamColumn({ team }: { team: TeamForm }) {
+function TeamColumn({ team, level }: { team: TeamForm; level: 3 | 4 }) {
+  const Heading = level === 3 ? "h3" : "h4";
   const played = team.record.wins + team.record.losses + team.record.ties;
   return (
     <div className="briefing-team">
-      <h4>{team.name}</h4>
+      <Heading>{team.name}</Heading>
       <p className="hint">
         {team.side === "home" ? "Home" : "Away"} ·{" "}
         {played === 0 ? "No games yet" : recordText(team.record)}
@@ -43,19 +44,26 @@ function TeamColumn({ team }: { team: TeamForm }) {
 export async function Briefing({
   userId,
   game,
+  level = 3,
 }: {
   userId: string;
   game: GameRef;
+  // The heading level under the page's own heading: 2 on pages whose title is the h1.
+  level?: 2 | 3;
 }) {
   const facts = await getMatchupFacts(userId, game);
   const headingId = `briefing-${game.id}`;
 
   return (
     <section className="briefing" aria-labelledby={headingId}>
-      <h3 id={headingId}>Before you pick</h3>
+      {level === 2 ? (
+        <h2 id={headingId}>Before you pick</h2>
+      ) : (
+        <h3 id={headingId}>Before you pick</h3>
+      )}
       <div className="briefing-teams">
-        <TeamColumn team={facts.away} />
-        <TeamColumn team={facts.home} />
+        <TeamColumn team={facts.away} level={level === 2 ? 3 : 4} />
+        <TeamColumn team={facts.home} level={level === 2 ? 3 : 4} />
       </div>
       {facts.notes.length > 0 && (
         <ul className="briefing-notes">

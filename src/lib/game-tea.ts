@@ -1,5 +1,6 @@
 import "server-only";
 import { askClaude } from "./claude";
+import { findAdvice, findUnsupportedForm } from "./tea-guard";
 import { recordText, type MatchupFacts, type TeamForm } from "./matchup";
 import type { Headline } from "./news";
 import { TeaError } from "./tea";
@@ -29,6 +30,10 @@ Write:
 
 Hard rules:
 - Use only the facts and news items you are given. Never add players, injuries, trades, statistics, history or anything else from memory, even if you are sure of it.
+- Only restate the facts as they are given: the records, the home or road records, the three results in the order shown, and any earlier meeting. The result labelled "Most recent game" is the latest one; the other two came before it.
+- Never describe streaks, momentum, form, runs, or a team "coming off" anything. If a team won two of its last three, say that and stop. Do not call a team hot, cold, surging or slumping.
+- A result's setting is only what its line says: "at" means on the road, "vs" means at home. Do not tie a result to a team's home or road record unless its line shows that setting.
+- Never write "belongs in", "should pick", "go with" or anything else that reads as advice on who to pick.
 - Never say who will win, who is favored or who she should pick. Lay out what points each way and leave the choice to her.
 - Nothing about betting: no odds, point spreads, lines or favorites.
 - If "serious" is true, drop the gossip voice for "news": say plainly what was reported, keep its exact status words (accused, alleged, charged, suspended, convicted), and make no jokes.
@@ -38,19 +43,26 @@ Hard rules:
 Reply with JSON only, no code fences, in exactly this shape:
 {"read":"","news":"","serious":false}`;
 
+const RESULT_LABELS = [
+  "Most recent game",
+  "The game before that",
+  "The game before that",
+];
+
 function describe(team: TeamForm): string {
-  const games = team.lastThree
-    .map((game) =>
-      `${game.outcome} ${game.score} ${game.opponent} (week ${game.week})`.replace(
-        "  ",
-        " ",
-      ),
-    )
-    .join("; ");
+  // Labelled one per line, so there is no doubt about which game came last.
+  const games = team.lastThree.map((game, index) => {
+    const result = `${game.outcome} ${game.score} ${game.opponent}`.replace(
+      "  ",
+      " ",
+    );
+    return `    ${RESULT_LABELS[index]}: ${result} (week ${game.week})`;
+  });
   return [
     `${team.name} (${team.side === "home" ? "home team" : "away team"})`,
     `  Record: ${recordText(team.record)}`,
-    `  Latest games, newest first: ${games || "none yet"}`,
+    `  Results:`,
+    ...(games.length > 0 ? games : ["    none yet"]),
     `  ${team.side === "home" ? "At home" : "On the road"}: ${recordText(team.venue)}`,
   ].join("\n");
 }
@@ -100,22 +112,47 @@ export async function writeGameTea(
     note.startsWith("These two already met"),
   );
 
-  let reply: string;
-  try {
-    const answer = await askClaude({
-      system: SYSTEM_PROMPT,
-      user: `Facts:\n${describe(facts.away)}\n${describe(facts.home)}\n${earlier ?? "They have not played each other yet this season."}\n\nNews items:\n${newsBlock}`,
-      maxTokens: 1500,
-    });
-    reply = answer.text;
-  } catch (error) {
-    console.error(
-      "Claude request failed:",
-      error instanceof Error ? error.message : error,
+  const userMessage = `Facts:\n${describe(facts.away)}\n${describe(facts.home)}\n${earlier ?? "They have not played each other yet this season."}\n\nNews items:\n${newsBlock}`;
+
+  async function ask(correction: string): Promise<string> {
+    try {
+      const answer = await askClaude({
+        system: SYSTEM_PROMPT,
+        user: userMessage + correction,
+        maxTokens: 1500,
+      });
+      return answer.text;
+    } catch (error) {
+      console.error(
+        "Claude request failed:",
+        error instanceof Error ? error.message : error,
+      );
+      throw new TeaError(
+        "The tea could not be written just now. Try again in a minute.",
+      );
+    }
+  }
+
+  let reply = await ask("");
+  // The rules above are repeated here in code. If the reply breaks them anyway (a streak or
+  // "coming off" the facts never stated, or wording that tells her who to pick), ask once more,
+  // naming the phrase. If it still does, show nothing rather than a line that may be wrong.
+  const slip = (text: string) => findUnsupportedForm(text) ?? findAdvice(text);
+  const firstSlip = slip(reply);
+  if (firstSlip) {
+    console.error(`The game tea broke a rule ("${firstSlip}"); asking again.`);
+    reply = await ask(
+      `\n\nYour last reply used "${firstSlip}", which the facts above do not support or the rules do not allow. Write it again using only the facts as given, without it.`,
     );
-    throw new TeaError(
-      "The tea could not be written just now. Try again in a minute.",
-    );
+    const secondSlip = slip(reply);
+    if (secondSlip) {
+      console.error(
+        `The game tea broke a rule again ("${secondSlip}"); not shown.`,
+      );
+      throw new TeaError(
+        "The tea could not be written just now. Try again in a minute.",
+      );
+    }
   }
 
   let parsed: { read?: unknown; news?: unknown; serious?: unknown };
